@@ -31,8 +31,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -47,7 +49,20 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppwriteSessionManager.initialize(applicationContext)
-        setContent { PuzzleXTheme { PuzzleXHome() } }
+        setContent {
+            PuzzleXTheme {
+                var appwriteStatus by remember { mutableStateOf("Connecting to Appwrite…") }
+                LaunchedEffect(Unit) {
+                    appwriteStatus = try {
+                        AppwriteSessionManager.restoreOrCreateDeviceSession()
+                        "Connected to Appwrite"
+                    } catch (error: Exception) {
+                        "Appwrite connection failed"
+                    }
+                }
+                PuzzleXHome(appwriteStatus)
+            }
+        }
     }
 }
 
@@ -65,7 +80,7 @@ private fun PuzzleXTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun PuzzleXHome() {
+private fun PuzzleXHome(appwriteStatus: String) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val games = listOf(
         Game("Arrow Puzzle", "Find the right path", "➜"),
@@ -93,6 +108,8 @@ private fun PuzzleXHome() {
             item {
                 Text("PuzzleX", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 Text("PLAY. THINK. CONQUER.", color = Color(0xFFAAA6C8), fontSize = 12.sp, letterSpacing = 2.sp)
+                Spacer(Modifier.height(8.dp))
+                Text(appwriteStatus, color = if (appwriteStatus == "Connected to Appwrite") Color(0xFF55D6BE) else Color(0xFFFFB86B), fontSize = 12.sp)
                 Spacer(Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatCard("COINS", "0", Modifier.weight(1f))
