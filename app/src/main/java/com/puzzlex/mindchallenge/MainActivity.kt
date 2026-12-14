@@ -46,6 +46,7 @@ private data class Game(val title: String, val subtitle: String, val icon: Strin
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppwriteSessionManager.initialize(applicationContext)
         setContent { PuzzleXTheme { PuzzleXHome() } }
     }
 }
