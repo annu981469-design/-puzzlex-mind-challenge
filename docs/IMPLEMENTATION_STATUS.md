@@ -1,30 +1,42 @@
 # PuzzleX implementation status
 
-## Product decisions
-- Android app built with Kotlin and Jetpack Compose.
-- Appwrite is the only backend.
-- Username-only onboarding uses an Appwrite Anonymous Session as the device identity.
-- A username is a public handle, not proof of account ownership.
-- Reinstalling the app, clearing app data, or changing devices loses the anonymous session; username-only recovery is not supported.
-- Coins, ad rewards, game outcomes, wins, and leaderboard scores must be validated server-side.
-- Never ship an Appwrite API key in the APK.
+Last updated: 2026-12-16
 
-## Existing Appwrite resources
-- Project: `puzzlex-mind-challenge` (region `sgp`)
-- TablesDB database: `puzzlex_main`
-- 13 initial tables exist: players, username_registry, game_catalog, coin_wallets, game_history, game_sessions, coin_transactions, player_statistics, leaderboard_weekly, reward_claims, player_trophies, daily_challenges, player_streaks.
-- Storage bucket: `game_assets` was provisioned earlier.
-- No Appwrite Functions were present at the start of this implementation.
+## Implemented in the Android app
+- Jetpack Compose dashboard with five illustrated game cards.
+- Playable local levels: Rope Escape, Picture Quiz, Number Challenge, Memory Test and Daily Brain Challenge.
+- Functional Games / Ranks / Profile navigation.
+- Device-local profile display name and local game/win counters persisted with SharedPreferences.
+- Anonymous Appwrite session creation/restore.
+- Appwrite Functions client integration; startup health check.
+- Username registration UI calls the server profile endpoint.
+- Registered players start server-side game sessions when opening a game.
+- Memory match mismatch reveal delay and one-win-per-game-session protection.
 
-## Repository milestone
-This commit adds the initial Android/Compose project shell and a dark dashboard showing the five planned game modes. It is a UI scaffold only: game logic, account onboarding, Appwrite calls, ad verification, secure scoring, leaderboards, and trophies are not yet implemented.
+## Appwrite backend deployed
+Function: `puzzlex-api` (Node.js 22), active deployment `6b21905691c5f4fac3c9`.
 
-## Next milestones
-1. Add and test Appwrite anonymous-session onboarding and persistent session restore.
-2. Implement server-side username reservation and player initialization.
-3. Implement server-issued game sessions and validated result submission.
-4. Implement reward claim verification and coin ledger.
-5. Implement weekly leaderboard aggregation, statistics, streaks, and trophies.
-6. Build and test all five games and accessibility/responsive states.
-7. Configure least-privilege table permissions and deploy functions.
-8. Run Android build, unit tests, integration tests, and security review before release.
+Implemented endpoints:
+- `GET /health` — smoke tested, HTTP 200.
+- `GET /games` — smoke tested, returns all five enabled seeded games.
+- `GET /profile` — smoke tested; returns registered=false for an account with no profile.
+- `POST /profile/register` — validates username format and reserves normalized usernames with a unique registry row; creates player, wallet and statistics rows.
+- `POST /game/start` — checks registered profile and enabled game, then creates a one-hour game session.
+
+The function uses Appwrite's per-execution `x-appwrite-key`; no admin API key is embedded in the APK.
+
+## Not yet production-complete
+- Game completion verification and trusted score submission are not implemented. Local game wins must not be treated as leaderboard wins.
+- Weekly leaderboard ranking, weekly reset, trophies, streaks and cloud history/stat aggregation are not active.
+- Rewarded ads and server-side ad network SSV verification are not integrated. Coin balance remains zero; no client-side coin minting is allowed.
+- Hints/extra lives/retries are not connected to a verified coin wallet.
+- The Android APK has not yet been installed and exercised on a physical phone. GitHub CI compile and unit-test results are not a substitute for device testing.
+- Username-only identity cannot recover an anonymous Appwrite session after app data loss or reinstall. Username is a public handle, not proof of account ownership.
+
+## Release validation checklist
+1. Wait for the latest GitHub Actions run to pass Build debug APK and Run unit tests.
+2. Install the APK on a physical Android device; grant internet access.
+3. Confirm Appwrite session and API health status.
+4. Register a unique username and verify the player, wallet and statistics rows in Appwrite.
+5. Open all five games and verify game sessions are created.
+6. Complete the remaining server-authoritative scoring, ads, rewards and leaderboard implementation before any public launch.
