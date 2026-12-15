@@ -63,7 +63,7 @@ object PuzzleLogic {
         val start = r.nextInt(1, 30 + level.coerceAtMost(100))
         val step = r.nextInt(2, 12 + level.coerceAtMost(30))
         val answer = start + step * 4
-        return DailyQuestion("$start • ${start+step} • ${start+step*2} • ${start+step*3} • ?", listOf(answer, answer + step, answer - step, answer + 2).distinct().shuffled(r), answer)
+        return DailyQuestion("$start • ${start+step} • ${start+step*2} • ${start+step*3} • ?", listOf(answer, answer + step, answer - step, answer + step * 2).distinct().shuffled(r), answer)
     }
 
     fun pictureQuestion(level: Int, seed: Long): PictureQuestion {
@@ -79,8 +79,17 @@ object PuzzleLogic {
     }
 
     fun arrowDirections(level: Int, seed: Long): List<String> {
+        // Each arrow points toward its nearest board edge. This guarantees
+        // that at least one exposed arrow can always be removed per move.
         val r = Random(seed + level * 997L)
-        return List(16) { listOf("UP", "RIGHT", "DOWN", "LEFT")[r.nextInt(4)] }
+        return List(16) { index ->
+            val row = index / 4
+            val col = index % 4
+            val distances = listOf(row, 3 - col, 3 - row, col)
+            val minDistance = distances.minOrNull() ?: 0
+            val candidates = distances.indices.filter { distances[it] == minDistance }
+            listOf("UP", "RIGHT", "DOWN", "LEFT")[candidates[r.nextInt(candidates.size)]]
+        }
     }
     fun arrowCanExit(index: Int, directions: List<String>, size: Int = 4): Boolean {
         val row = index / size
