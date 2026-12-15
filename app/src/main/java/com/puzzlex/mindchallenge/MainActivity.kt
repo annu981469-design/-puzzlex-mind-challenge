@@ -42,7 +42,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var username by remember{mutableStateOf(prefs.getString("username","") ?: "")}
  var nameInput by remember{mutableStateOf(username)}
  var lastGame by remember{mutableStateOf(prefs.getString("last_game","Not played yet") ?: "Not played yet")};var cloudMessage by remember{mutableStateOf("Checking cloud profile…")};val scope= rememberCoroutineScope()
- LaunchedEffect(wins,played,username,lastGame){prefs.edit().putInt("wins",wins).putInt("played",played).putString("username",username).putString("last_game",lastGame).apply()};fun launchGame(m:Mode){played++;lastGame=m.name;game=m.id;val key=when(m.id){"rope"->"arrow-puzzle";"picture"->"picture-quiz";"number"->"number-challenge";"memory"->"memory-test";else->"daily-brain-challenge"};if(username.isNotBlank())scope.launch{try{AppwriteSessionManager.callApi("/game/start","POST",JSONObject().put("gameKey",key).toString())}catch(e:Exception){cloudMessage="Cloud game session unavailable; playing offline."}}};LaunchedEffect(status){if(status.contains("connected")){try{val profile=JSONObject(AppwriteSessionManager.callApi("/profile"));if(profile.optBoolean("registered")){val player=profile.getJSONObject("player");username=player.optString("username");nameInput=username;cloudMessage="Cloud profile loaded."}else cloudMessage="Choose a username to reserve it on the server."}catch(e:Exception){cloudMessage="Cloud profile unavailable: "+(e.message ?: "connection error")}}}
+ LaunchedEffect(wins,played,username,lastGame){prefs.edit().putInt("wins",wins).putInt("played",played).putString("username",username).putString("last_game",lastGame).apply()};fun launchGame(m:Mode){played++;lastGame=m.name;game=m.id;val key=when(m.id){"rope"->"arrow-puzzle";"picture"->"picture-quiz";"number"->"number-challenge";"memory"->"memory-test";"gk"->"general-knowledge";else->"daily-brain-challenge"};if(username.isNotBlank())scope.launch{try{AppwriteSessionManager.callApi("/game/start","POST",JSONObject().put("gameKey",key).toString())}catch(e:Exception){cloudMessage="Cloud game session unavailable; playing offline."}}};LaunchedEffect(status){if(status.contains("connected")){try{val profile=JSONObject(AppwriteSessionManager.callApi("/profile"));if(profile.optBoolean("registered")){val player=profile.getJSONObject("player");username=player.optString("username");nameInput=username;cloudMessage="Cloud profile loaded."}else cloudMessage="Choose a username to reserve it on the server."}catch(e:Exception){cloudMessage="Cloud profile unavailable: "+(e.message ?: "connection error")}}}
  Scaffold(containerColor=bg,bottomBar={NavigationBar(containerColor=panel){NavigationBarItem(tab==0,{game=null;tab=0},icon={Text("🎮")},label={Text("Games")});NavigationBarItem(tab==1,{game=null;tab=1},icon={Text("🏆")},label={Text("Ranks")});NavigationBarItem(tab==2,{game=null;tab=2},icon={Text("👤")},label={Text("Profile")})}}){pad->
  if(game!=null){GamePage(game!!,{game=null},{wins++})}
  else LazyColumn(Modifier.fillMaxSize().padding(pad).padding(horizontal=18.dp),verticalArrangement=Arrangement.spacedBy(14.dp),contentPadding=PaddingValues(top=22.dp,bottom=24.dp)){
@@ -80,8 +80,8 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  Heading("➡️ Arrow Escape • Level $level","Tap clear arrows to make them fly off the board.")
  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("Arrows left: ${arrows.count{it.isNotEmpty()}}",color=mint);Text("Removed: $removed",color=Color.LightGray)}
  Column(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(18.dp)).padding(9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-  repeat(4){r->Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){repeat(4){c->val idx=r*4+c;val d=arrows[idx];val glyph=when(d){"UP"->"⬆";"DOWN"->"⬇";"LEFT"->"⬅";"RIGHT"->"➡";else->"·"}
-   Card(Modifier.weight(1f).aspectRatio(1f).clickable(enabled=d.isNotEmpty()){if(PuzzleLogic.arrowCanExit(idx,arrows)){arrows=arrows.toMutableList().also{it[idx]=""};removed++;if(arrows.all{it.isEmpty()}){level++;removed=0;arrows=PuzzleLogic.arrowDirections(level,System.nanoTime());message="🎉 Previous level complete! Level $level started."}else message="Arrow escaped! Find another clear path."}else message="Blocked! Choose an arrow with a clear path."},colors=CardDefaults.cardColors(containerColor=if(d.isEmpty())Color(0xFF17202B) else Color(0xFF34435D)),shape=RoundedCornerShape(12.dp)){Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(glyph,color=Color.White,fontSize=30.sp,fontWeight=FontWeight.Bold)}}
+  repeat(4){r->Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){repeat(4){c->val idx=r*4+c;val d=arrows[idx];val glyph=when(d){"UP"->"↰";"DOWN"->"↳";"LEFT"->"↲";"RIGHT"->"↱";else->"·"}
+   Card(Modifier.weight(1f).aspectRatio(1f).clickable(enabled=d.isNotEmpty()){if(PuzzleLogic.arrowCanExit(idx,arrows)){arrows=arrows.toMutableList().also{it[idx]=""};removed++;if(arrows.all{it.isEmpty()}){win();level++;removed=0;arrows=PuzzleLogic.arrowDirections(level,System.nanoTime());message="🎉 Previous level complete! Level $level started."}else message="Arrow escaped! Find another clear path."}else message="Blocked! Choose an arrow with a clear path."},colors=CardDefaults.cardColors(containerColor=if(d.isEmpty())Color(0xFF17202B) else Color(0xFF34435D)),shape=RoundedCornerShape(12.dp)){Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(glyph,color=Color.White,fontSize=30.sp,fontWeight=FontWeight.Bold)}}
   }}}
  Msg(message)
  Text("Rule: arrows cannot pass through another arrow.",color=Color.LightGray,fontSize=12.sp)
@@ -92,7 +92,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  Heading("🖼️ Picture Quiz • Level $level","Identify the picture to move to the next level.")
  Box(Modifier.fillMaxWidth().height(170.dp).background(panel,RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center){Text(q.emoji,fontSize=90.sp)}
  Text(q.prompt,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Bold)
- q.options.forEach{Choice(it){if(it==q.answer){level++;msg="✅ Correct! Level $level started."}else msg="❌ Try again."}}
+ q.options.forEach{Choice(it){if(it==q.answer){win();level++;msg="✅ Correct! Level $level started."}else msg="❌ Try again."}}
  Msg(msg)
 }
 @Composable private fun NumberGame(win:()->Unit){
@@ -105,7 +105,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
 @Composable private fun MemoryGame(win:()->Unit){
  var level by remember{mutableIntStateOf(1)};val symbols=listOf("🍋","🚀","🐼","⭐","🎈","🍀","🎸","🐬")
  var deck by remember(level){mutableStateOf((symbols.take(4)+symbols.take(4)).shuffled())};var open by remember{mutableStateOf(setOf<Int>())};var matched by remember{mutableStateOf(setOf<Int>())};var msg by remember{mutableStateOf("Flip two cards and find matching pairs.")}
- LaunchedEffect(open,level){if(open.size==2){val p=open.toList();if(deck[p[0]]!=deck[p[1]]){msg="No match. Remember their places.";delay(750);open=emptySet()}else{matched=matched+p;open=emptySet();if(matched.size==8){level++;matched=emptySet();msg="🎉 Level complete! Level $level started."}}}}
+ LaunchedEffect(open,level){if(open.size==2){val p=open.toList();if(deck[p[0]]!=deck[p[1]]){msg="No match. Remember their places.";delay(750);open=emptySet()}else{matched=matched+p;open=emptySet();if(matched.size==8){win();level++;matched=emptySet();msg="🎉 Level complete! Level $level started."}}}}
  Heading("🧠 Memory Test • Level $level","Match all four pairs. Every level reshuffles.")
  repeat(2){r->Row(horizontalArrangement=Arrangement.spacedBy(7.dp)){repeat(4){c->val idx=r*4+c;val show=idx in open||idx in matched;Card(Modifier.weight(1f).height(76.dp).clickable(enabled=!show&&open.size<2){open=open+idx},colors=CardDefaults.cardColors(containerColor=if(show)Color(0xFF343653) else violet),shape=RoundedCornerShape(12.dp)){Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(if(show)deck[idx] else "?",fontSize=26.sp)}}}}}
  Text("Pairs found: ${matched.size/2}/4",color=mint);Msg(msg)
@@ -119,10 +119,17 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  Msg(msg)
 }
 @Composable private fun GeneralKnowledgeGame(win:()->Unit){
- var level by remember{mutableIntStateOf(1)};val seed=remember{System.currentTimeMillis()};val q=remember(level){PuzzleLogic.generalQuestion(level,seed)};var selected by remember(level){mutableStateOf<String?>(null)};var msg by remember{mutableStateOf("Select one of the four answers.")}
+ var level by remember{mutableIntStateOf(1)}
+ val seed=remember{System.currentTimeMillis()}
+ val q=remember(level){PuzzleLogic.generalQuestion(level,seed)}
+ var selected by remember(level){mutableStateOf<String?>(null)}
+ var msg by remember{mutableStateOf("Select one of the four answers.")}
  LaunchedEffect(selected){if(selected!=null){delay(1100);level++;selected=null;msg="Level $level started. Choose your answer."}}
  Heading("🌍 General Knowledge • Level $level","One question, four options, one correct answer.")
  Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(18.dp)){Text("QUESTION $level",color=mint,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(8.dp));Text(q.prompt,color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)}}
- q.options.forEach{option->val chosen=selected==option;Button(onClick={if(selected==null){selected=option;msg=if(option==q.answer)"✅ Correct! ${q.explanation}" else "❌ Incorrect. Correct answer: ${q.answer}"}},modifier=Modifier.fillMaxWidth(),enabled=selected==null,colors=ButtonDefaults.buttonColors(containerColor=if(chosen)Color(0xFF35634F) else panel)){Text((if(chosen)"✓  " else "○  ")+option,color=Color.White)}}
+ q.options.forEach{option->
+  val chosen=selected==option
+  Button(onClick={if(selected==null){selected=option;if(option==q.answer){win();msg="✅ Correct! "+q.explanation}else msg="❌ Incorrect. Correct answer: "+q.answer}},modifier=Modifier.fillMaxWidth(),enabled=selected==null,colors=ButtonDefaults.buttonColors(containerColor=if(chosen)Color(0xFF35634F) else panel)){Text((if(chosen)"✓  " else "○  ")+option,color=Color.White)}
+ }
  Msg(msg)
 }
