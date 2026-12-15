@@ -52,10 +52,11 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  item{PanelInfo("Your device stats","Games played: $played\nWins: $wins\nLast game: $lastGame")}
  }else{
  item{Text("👤 Player profile",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold)}
- item{PanelInfo("Device profile","Your display name is stored on this device. Username reservation and cross-device recovery are not active until the Appwrite profile function is deployed.")}
+ item{PanelInfo("Device profile","Your display name is stored on this device. Your Appwrite account is device-bound; a username reservation is stored in the cloud, but username alone cannot recover a lost device session.")}
  item{OutlinedTextField(value=nameInput,onValueChange={nameInput=it.take(24)},label={Text("Choose a username")},singleLine=true,modifier=Modifier.fillMaxWidth(),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Color.White,unfocusedTextColor=Color.White))}
  item{Button(onClick={scope.launch{try{val result=JSONObject(AppwriteSessionManager.callApi("/profile/register","POST",JSONObject().put("username",nameInput.trim()).toString()));if(result.optBoolean("ok")){username=result.getJSONObject("player").optString("username",nameInput.trim());cloudMessage="Username successfully reserved in Appwrite."}else cloudMessage=result.optString("message","Could not reserve username.")}catch(e:Exception){cloudMessage=e.message ?: "Username registration failed."}}},modifier=Modifier.fillMaxWidth(),enabled=nameInput.trim().length>=3){Text("Reserve username")}}
- item{Text(if(username.isBlank())"No username saved" else "Player: $username",color=mint,fontWeight=FontWeight.Bold)}\n item{Text(cloudMessage,color=Color(0xFFBDBAD4),fontSize=12.sp)}
+ item{Text(if(username.isBlank())"No username saved" else "Player: $username",color=mint,fontWeight=FontWeight.Bold)}
+ item{Text(cloudMessage,color=Color(0xFFBDBAD4),fontSize=12.sp)}
  item{PanelInfo("Coins & rewards","Coins are not enabled in this build. Rewarded ads and server-side reward verification must be integrated before coins can be safely issued.")}
  }
  }
