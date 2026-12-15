@@ -16,7 +16,7 @@ export default async ({ req, res, log, error }) => {
     if (!key) return json(res, { ok: false, error: "FUNCTION_KEY_MISSING" }, 500);
     const client = new Client().setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT).setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID).setKey(key);
     const db = new TablesDB(client);
-    const path = (req.path || "/").replace(/\\/+$/, "") || "/";
+    const path = (req.path || "/").replace(/\/+$/, "") || "/";
     const body = req.bodyJson || {};
 
     if (req.method === "GET" && path === "/health") {
