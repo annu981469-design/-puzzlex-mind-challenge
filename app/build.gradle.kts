@@ -1,12 +1,11 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
     namespace = "com.puzzlex.mindchallenge"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.puzzlex.mindchallenge"
@@ -21,21 +20,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
-    configurations.configureEach {
-        resolutionStrategy.force(
-            "androidx.core:core:1.15.0",
-            "androidx.core:core-ktx:1.15.0",
-            "androidx.activity:activity:1.10.0",
-            "androidx.activity:activity-ktx:1.10.0",
-            "androidx.activity:activity-compose:1.10.0",
-            "androidx.lifecycle:lifecycle-runtime:2.8.7",
-            "androidx.lifecycle:lifecycle-runtime-ktx:2.8.7",
-            "androidx.lifecycle:lifecycle-runtime-compose:2.8.7",
-            "androidx.lifecycle:lifecycle-viewmodel:2.8.7",
-            "androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7",
-            "androidx.browser:browser:1.8.0"
-        )
+    kotlin {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        }
     }
 }
 
