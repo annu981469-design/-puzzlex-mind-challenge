@@ -5,6 +5,7 @@ import io.appwrite.Client
 import io.appwrite.models.User
 import io.appwrite.services.Account
 import io.appwrite.services.Functions
+import io.appwrite.enums.ExecutionMethod
 
 /**
  * Device-bound anonymous Appwrite session plus authenticated PuzzleX API calls.
@@ -44,7 +45,7 @@ object AppwriteSessionManager {
             body = body,
             async = false,
             path = path,
-            method = method
+            method = if (method.equals("GET", ignoreCase = true)) ExecutionMethod.GET else ExecutionMethod.POST
         )
         if (execution.responseStatusCode >= 400) {
             throw IllegalStateException("PuzzleX API ${execution.responseStatusCode}: ${execution.responseBody}")
