@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-16
 
+Android version: `0.2.0` (versionCode 2). Five JVM puzzle-logic unit tests are included.
+
 ## Implemented in the Android app
 - Jetpack Compose dashboard with five illustrated game cards.
 - Playable local levels: Rope Escape, Picture Quiz, Number Challenge, Memory Test and Daily Brain Challenge.
@@ -14,16 +16,16 @@ Last updated: 2026-12-16
 - Memory match mismatch reveal delay and one-win-per-game-session protection.
 
 ## Appwrite backend deployed
-Function: `puzzlex-api` (Node.js 22), active deployment `6b21905691c5f4fac3c9`.
+Function: `puzzlex-api` (Node.js 22), active deployment `6b21916c8565def8457d`.
 
 Implemented endpoints:
 - `GET /health` — smoke tested, HTTP 200.
 - `GET /games` — smoke tested, returns all five enabled seeded games.
 - `GET /profile` — smoke tested; returns registered=false for an account with no profile.
 - `POST /profile/register` — validates username format and reserves normalized usernames with a unique registry row; creates player, wallet and statistics rows.
-- `POST /game/start` — checks registered profile and enabled game, then creates a one-hour game session.
+- `POST /game/start` — checks registered profile and enabled game, then creates a one-hour game session. Profile provisioning cleans up partial rows if any dependent row fails.
 
-The function uses Appwrite's per-execution `x-appwrite-key`; no admin API key is embedded in the APK.
+Live smoke tests on the active deployment: `/health` 200, `/games` 200 (five games), `/profile` 200, invalid username 400, and unregistered `/game/start` 403. The function uses Appwrite's per-execution `x-appwrite-key`; no admin API key is embedded in the APK.
 
 ## Not yet production-complete
 - Game completion verification and trusted score submission are not implemented. Local game wins must not be treated as leaderboard wins.
