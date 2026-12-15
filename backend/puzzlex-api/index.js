@@ -52,7 +52,12 @@ export default async ({ req, res, log, error }) => {
         await db.createRow({ databaseId: DATABASE_ID, tableId: TABLES.stats, rowId: playerId, data: { player_id: playerId, games_played: 0, games_won: 0, total_score: 0, current_streak: 0, best_streak: 0, updated_at: now } });
         return json(res, { ok: true, player, wallet: { balance: 0 } }, 201);
       } catch (e) {
-        await db.deleteRow({ databaseId: DATABASE_ID, tableId: TABLES.usernames, rowId: normalized }).catch(() => {});
+        await Promise.all([
+          db.deleteRow({ databaseId: DATABASE_ID, tableId: TABLES.players, rowId: playerId }).catch(() => {}),
+          db.deleteRow({ databaseId: DATABASE_ID, tableId: TABLES.wallets, rowId: playerId }).catch(() => {}),
+          db.deleteRow({ databaseId: DATABASE_ID, tableId: TABLES.stats, rowId: playerId }).catch(() => {}),
+          db.deleteRow({ databaseId: DATABASE_ID, tableId: TABLES.usernames, rowId: normalized }).catch(() => {})
+        ]);
         throw e;
       }
     }
