@@ -1,37 +1,38 @@
 package com.puzzlex.mindchallenge
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.*
 import org.junit.Test
 
 class PuzzleLogicTest {
-    @Test fun ropeDirectionSequenceIsValidated() {
-        assertTrue(PuzzleLogic.ropeCorrect(0, "UP"))
-        assertTrue(PuzzleLogic.ropeCorrect(4, "RIGHT"))
-        assertFalse(PuzzleLogic.ropeCorrect(1, "DOWN"))
-        assertFalse(PuzzleLogic.ropeCorrect(8, "UP"))
+    @Test fun arrowOnlyEscapesWhenItsRayIsClear() {
+        val blocked = listOf("RIGHT","UP","","","")
+        assertFalse(PuzzleLogic.arrowCanExit(0, blocked, 5))
+        assertTrue(PuzzleLogic.arrowCanExit(1, blocked, 5))
     }
-
-    @Test fun pictureQuizAnswersAreValidated() {
-        assertTrue(PuzzleLogic.pictureCorrect(0, "Apple"))
-        assertTrue(PuzzleLogic.pictureCorrect(2, "Elephant"))
-        assertFalse(PuzzleLogic.pictureCorrect(1, "Cloud"))
+    @Test fun generatedMathQuestionsHaveFourChoicesAndCorrectAnswer() {
+        val first = PuzzleLogic.numberQuestion(1, 1234L)
+        val second = PuzzleLogic.numberQuestion(2, 1234L)
+        assertTrue(first.options.contains(first.answer))
+        assertTrue(second.options.contains(second.answer))
+        assertEquals(4, first.options.size)
+        assertNotEquals(first.prompt, second.prompt)
     }
-
-    @Test fun numberChallengeComputesExpectedSums() {
-        assertEquals(12, PuzzleLogic.numberAnswer(0))
-        assertEquals(20, PuzzleLogic.numberAnswer(3))
-        assertEquals(null, PuzzleLogic.numberAnswer(99))
+    @Test fun generatedPatternsContainTheirAnswer() {
+        val q = PuzzleLogic.dailyQuestion(9, 77L)
+        assertTrue(q.options.contains(q.answer))
+        assertEquals(4, q.options.size)
     }
-
-    @Test fun dailyPatternsHaveExpectedMissingNumbers() {
-        assertEquals(8, PuzzleLogic.dailyAnswer(0))
-        assertEquals(12, PuzzleLogic.dailyAnswer(1))
-        assertEquals(20, PuzzleLogic.dailyAnswer(2))
-        assertEquals(null, PuzzleLogic.dailyAnswer(-1))
+    @Test fun pictureQuizProvidesValidAnswer() {
+        val q = PuzzleLogic.pictureQuestion(3, 5L)
+        assertTrue(q.options.contains(q.answer))
+        assertEquals(3, q.options.size)
     }
-
+    @Test fun generalKnowledgeHasFourChoicesAndCorrectAnswer() {
+        val q = PuzzleLogic.generalQuestion(1, 99L)
+        assertEquals(4, q.options.size)
+        assertTrue(q.options.contains(q.answer))
+        assertNotEquals("", q.prompt)
+    }
     @Test fun memoryCardsMatchOnlyWhenSymbolsAreEqual() {
         assertTrue(PuzzleLogic.memoryMatch("🐼", "🐼"))
         assertFalse(PuzzleLogic.memoryMatch("🐼", "🚀"))
