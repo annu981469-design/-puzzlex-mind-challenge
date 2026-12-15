@@ -65,7 +65,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  item{PanelInfo("Coins & rewards","Coins are not enabled in this build. Rewarded ads and server-side reward verification must be integrated before coins can be safely issued.")}
  }
  }
- }}}
+ }}
 @Composable private fun Stat(label:String,value:String,modifier:Modifier){Card(modifier,colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(16.dp)){Column(Modifier.padding(14.dp)){Text(label,color=Color.LightGray,fontSize=10.sp);Text(value,color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)}}}
 @Composable private fun PanelInfo(title:String,body:String){Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(18.dp)){Text(title,color=Color.White,fontWeight=FontWeight.Bold,fontSize=17.sp);Spacer(Modifier.height(8.dp));Text(body,color=Color(0xFFBDBAD4),fontSize=13.sp)}}}
 @Composable private fun GamePage(id:String,back:()->Unit,win:()->Unit){var awarded by remember(id){mutableStateOf(false)};val safeWin={if(!awarded){awarded=true;win()}};Column(Modifier.fillMaxSize().background(bg).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){Text("‹  ALL GAMES",color=mint,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{back()}.padding(vertical=5.dp));when(id){"rope"->RopeGame(safeWin);"picture"->PictureGame(safeWin);"number"->NumberGame(safeWin);"memory"->MemoryGame(safeWin);"gk"->GeneralKnowledgeGame(safeWin);else->DailyGame(safeWin)}}}
