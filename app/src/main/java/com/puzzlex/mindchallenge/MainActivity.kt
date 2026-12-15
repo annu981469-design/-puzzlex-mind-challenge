@@ -68,7 +68,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  }}
 @Composable private fun Stat(label:String,value:String,modifier:Modifier){Card(modifier,colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(16.dp)){Column(Modifier.padding(14.dp)){Text(label,color=Color.LightGray,fontSize=10.sp);Text(value,color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)}}}
 @Composable private fun PanelInfo(title:String,body:String){Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(18.dp)){Text(title,color=Color.White,fontWeight=FontWeight.Bold,fontSize=17.sp);Spacer(Modifier.height(8.dp));Text(body,color=Color(0xFFBDBAD4),fontSize=13.sp)}}}
-@Composable private fun GamePage(id:String,back:()->Unit,win:()->Unit){var awarded by remember(id){mutableStateOf(false)};val safeWin={if(!awarded){awarded=true;win()}};Column(Modifier.fillMaxSize().background(bg).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){Text("‹  ALL GAMES",color=mint,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{back()}.padding(vertical=5.dp));when(id){"rope"->RopeGame(safeWin);"picture"->PictureGame(safeWin);"number"->NumberGame(safeWin);"memory"->MemoryGame(safeWin);else->DailyGame(safeWin);"gk"->GeneralKnowledgeGame(safeWin)}}}
+@Composable private fun GamePage(id:String,back:()->Unit,win:()->Unit){var awarded by remember(id){mutableStateOf(false)};val safeWin={if(!awarded){awarded=true;win()}};Column(Modifier.fillMaxSize().background(bg).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){Text("‹  ALL GAMES",color=mint,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{back()}.padding(vertical=5.dp));when(id){"rope"->RopeGame(safeWin);"picture"->PictureGame(safeWin);"number"->NumberGame(safeWin);"memory"->MemoryGame(safeWin);"gk"->GeneralKnowledgeGame(safeWin);else->DailyGame(safeWin)}}}
 @Composable private fun Heading(title:String,desc:String){Text(title,color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text(desc,color=Color.LightGray,fontSize=13.sp)}
 @Composable private fun Msg(s:String){Text(s,color=mint,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(vertical=5.dp))}
 @Composable private fun Choice(s:String,on:()->Unit){Button(onClick=on,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=panel)){Text(s,color=Color.White)}}
@@ -105,7 +105,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
 @Composable private fun MemoryGame(win:()->Unit){
  var level by remember{mutableIntStateOf(1)};val symbols=listOf("🍋","🚀","🐼","⭐","🎈","🍀","🎸","🐬")
  var deck by remember(level){mutableStateOf((symbols.take(4)+symbols.take(4)).shuffled())};var open by remember{mutableStateOf(setOf<Int>())};var matched by remember{mutableStateOf(setOf<Int>())};var msg by remember{mutableStateOf("Flip two cards and find matching pairs.")}
- LaunchedEffect(open,level){if(open.size==2){val p=open.toList();if(deck[p[0]]!=deck[p[1]]){msg="No match. Remember their places.";delay(750);open=emptySet()}else{matched=matched+p;open=emptySet();if(matched.size==8){level++;msg="🎉 Level complete! Level $level started."}}}}
+ LaunchedEffect(open,level){if(open.size==2){val p=open.toList();if(deck[p[0]]!=deck[p[1]]){msg="No match. Remember their places.";delay(750);open=emptySet()}else{matched=matched+p;open=emptySet();if(matched.size==8){level++;matched=emptySet();msg="🎉 Level complete! Level $level started."}}}}
  Heading("🧠 Memory Test • Level $level","Match all four pairs. Every level reshuffles.")
  repeat(2){r->Row(horizontalArrangement=Arrangement.spacedBy(7.dp)){repeat(4){c->val idx=r*4+c;val show=idx in open||idx in matched;Card(Modifier.weight(1f).height(76.dp).clickable(enabled=!show&&open.size<2){open=open+idx},colors=CardDefaults.cardColors(containerColor=if(show)Color(0xFF343653) else violet),shape=RoundedCornerShape(12.dp)){Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(if(show)deck[idx] else "?",fontSize=26.sp)}}}}}
  Text("Pairs found: ${matched.size/2}/4",color=mint);Msg(msg)
@@ -120,9 +120,9 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
 }
 @Composable private fun GeneralKnowledgeGame(win:()->Unit){
  var level by remember{mutableIntStateOf(1)};val seed=remember{System.currentTimeMillis()};val q=remember(level){PuzzleLogic.generalQuestion(level,seed)};var selected by remember(level){mutableStateOf<String?>(null)};var msg by remember{mutableStateOf("Select one of the four answers.")}
+ LaunchedEffect(selected){if(selected!=null){delay(1100);level++;selected=null;msg="Level $level started. Choose your answer."}}
  Heading("🌍 General Knowledge • Level $level","One question, four options, one correct answer.")
  Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(18.dp)){Text("QUESTION $level",color=mint,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(8.dp));Text(q.prompt,color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)}}
  q.options.forEach{option->val chosen=selected==option;Button(onClick={if(selected==null){selected=option;msg=if(option==q.answer)"✅ Correct! ${q.explanation}" else "❌ Incorrect. Correct answer: ${q.answer}"}},modifier=Modifier.fillMaxWidth(),enabled=selected==null,colors=ButtonDefaults.buttonColors(containerColor=if(chosen)Color(0xFF35634F) else panel)){Text((if(chosen)"✓  " else "○  ")+option,color=Color.White)}}
  Msg(msg)
- if(selected!=null)Choice("Next question →"){level++;selected=null;msg="Level $level started. Choose your answer."}
 }
