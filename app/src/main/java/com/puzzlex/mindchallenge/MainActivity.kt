@@ -83,6 +83,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
   repeat(4){r->Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){repeat(4){c->val idx=r*4+c;val d=arrows[idx];val glyph=when(d){"UP"->"↰";"DOWN"->"↳";"LEFT"->"↲";"RIGHT"->"↱";else->"·"}
    Card(Modifier.weight(1f).aspectRatio(1f).clickable(enabled=d.isNotEmpty()){if(PuzzleLogic.arrowCanExit(idx,arrows)){arrows=arrows.toMutableList().also{it[idx]=""};removed++;if(arrows.all{it.isEmpty()}){win();level++;removed=0;arrows=PuzzleLogic.arrowDirections(level,System.nanoTime());message="🎉 Previous level complete! Level $level started."}else message="Arrow escaped! Find another clear path."}else message="Blocked! Choose an arrow with a clear path."},colors=CardDefaults.cardColors(containerColor=if(d.isEmpty())Color(0xFF17202B) else Color(0xFF34435D)),shape=RoundedCornerShape(12.dp)){Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(glyph,color=Color.White,fontSize=30.sp,fontWeight=FontWeight.Bold)}}
   }}}
+ }
  Msg(message)
  Text("Rule: arrows cannot pass through another arrow.",color=Color.LightGray,fontSize=12.sp)
  Choice("Restart level"){arrows=PuzzleLogic.arrowDirections(level,System.nanoTime());removed=0;message="Board reset."}
