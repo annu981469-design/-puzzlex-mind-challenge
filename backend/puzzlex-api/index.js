@@ -1,10 +1,5 @@
 import { Client, ID, Query, TablesDB } from "node-appwrite";
 
-const client = new Client()
-  .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT || "https://sgp.cloud.appwrite.io/v1")
-  .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID || "6b1eebbb00347652cd36")
-  .setKey(process.env.APPWRITE_FUNCTION_API_KEY);
-const db = new TablesDB(client);
 const DATABASE_ID = "puzzlex_main";
 const TABLES = {
   players: "players", usernames: "username_registry", games: "game_catalog",
@@ -17,6 +12,10 @@ export default async ({ req, res, log, error }) => {
   try {
     const userId = userIdFrom(req);
     if (!userId) return json(res, { ok: false, error: "AUTH_REQUIRED" }, 401);
+    const key = req.headers["x-appwrite-key"];
+    if (!key) return json(res, { ok: false, error: "FUNCTION_KEY_MISSING" }, 500);
+    const client = new Client().setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT).setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID).setKey(key);
+    const db = new TablesDB(client);
     const path = (req.path || "/").replace(/\\/+$/, "") || "/";
     const body = req.bodyJson || {};
 
