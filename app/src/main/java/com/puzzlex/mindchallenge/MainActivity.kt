@@ -45,7 +45,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  if(tab==0){
  item{Text("Choose your challenge",fontSize=22.sp,fontWeight=FontWeight.Bold,color=Color.White)}
  items(modes){m->Card(Modifier.fillMaxWidth().clickable{launchGame(m)},colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(20.dp)){Column(Modifier.padding(14.dp)){Box(Modifier.fillMaxWidth().height(112.dp).background(Color(0xFF30334D),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){Text(m.art,fontSize=48.sp)};Spacer(Modifier.height(10.dp));Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(m.name,color=Color.White,fontWeight=FontWeight.Bold,fontSize=18.sp);Text(m.desc,color=Color(0xFFBDBAD4),fontSize=12.sp)};Button(onClick={launchGame(m)}){Text("PLAY")}};Text("How to play: "+m.desc,color=Color.Gray,fontSize=11.sp)}}}
- item{Text("Games are playable offline. Cloud profile, rewards and ranked competition will activate after the secure server service is deployed.",color=Color.Gray,fontSize=11.sp)}
+ item{Text("Games are playable offline. Cloud profile and game sessions sync to Appwrite; verified rewards and ranked competition are still in development.",color=Color.Gray,fontSize=11.sp)}
  }else if(tab==1){
  item{Text("🏆 Weekly leaderboard",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold)}
  item{PanelInfo("Online ranking is not active yet","Ranks will be calculated from server-verified wins. This build does not invent online scores or use coins to rank players.")}
