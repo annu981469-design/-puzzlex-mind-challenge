@@ -20,11 +20,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 private val bg=Color(0xFF10111A); private val panel=Color(0xFF202236); private val violet=Color(0xFF9382FF); private val mint=Color(0xFF55D6BE)
 private data class Mode(val id:String,val name:String,val art:String,val desc:String)
 private val modes=listOf(Mode("rope","Rope Escape Puzzle","🪢 ➡️","Untangle the rope by following directional clues."),Mode("picture","Picture Quiz","🖼️ 🔍","Identify the object shown in each picture."),Mode("number","Number Challenge","🔢 ➕","Solve five quick maths rounds."),Mode("memory","Memory Test","🧠 🃏","Flip cards and match all four pairs."),Mode("daily","Daily Brain Challenge","✨ 🧩","Complete number patterns and sequences."))
-class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);AppwriteSessionManager.initialize(applicationContext);setContent{MaterialTheme(colorScheme=darkColorScheme(primary=violet,secondary=mint,background=bg,surface=panel)){var status by remember{mutableStateOf("Connecting to Appwrite…")};LaunchedEffect(Unit){status=try{AppwriteSessionManager.restoreOrCreateDeviceSession();"Appwrite device session connected"}catch(e:Exception){"Offline mode • Appwrite unavailable"}};Home(status)}}}}
+class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);AppwriteSessionManager.initialize(applicationContext);setContent{MaterialTheme(colorScheme=darkColorScheme(primary=violet,secondary=mint,background=bg,surface=panel)){var status by remember{mutableStateOf("Connecting to Appwrite…")};LaunchedEffect(Unit){status=try{AppwriteSessionManager.restoreOrCreateDeviceSession();AppwriteSessionManager.callApi("/health");"Appwrite + PuzzleX API connected"}catch(e:Exception){"Offline mode • Appwrite unavailable"}};Home(status)}}}}
 @Composable private fun Home(status:String){
  val context= LocalContext.current
  val prefs= remember { context.getSharedPreferences("puzzlex_local",0) }
@@ -34,8 +36,8 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var played by remember{mutableIntStateOf(prefs.getInt("played",0))}
  var username by remember{mutableStateOf(prefs.getString("username","") ?: "")}
  var nameInput by remember{mutableStateOf(username)}
- var lastGame by remember{mutableStateOf(prefs.getString("last_game","Not played yet") ?: "Not played yet")}
- LaunchedEffect(wins,played,username,lastGame){prefs.edit().putInt("wins",wins).putInt("played",played).putString("username",username).putString("last_game",lastGame).apply()}
+ var lastGame by remember{mutableStateOf(prefs.getString("last_game","Not played yet") ?: "Not played yet")};var cloudMessage by remember{mutableStateOf("Checking cloud profile…")};val scope= rememberCoroutineScope()
+ LaunchedEffect(wins,played,username,lastGame){prefs.edit().putInt("wins",wins).putInt("played",played).putString("username",username).putString("last_game",lastGame).apply()};LaunchedEffect(Unit){try{val profile=JSONObject(AppwriteSessionManager.callApi("/profile"));if(profile.optBoolean("registered")){val player=profile.getJSONObject("player");username=player.optString("username");nameInput=username;cloudMessage="Cloud profile loaded."}else cloudMessage="Choose a username to reserve it on the server."}catch(e:Exception){cloudMessage="Cloud profile unavailable: "+(e.message ?: "connection error")}}
  Scaffold(containerColor=bg,bottomBar={NavigationBar(containerColor=panel){NavigationBarItem(tab==0,{game=null;tab=0},icon={Text("🎮")},label={Text("Games")});NavigationBarItem(tab==1,{game=null;tab=1},icon={Text("🏆")},label={Text("Ranks")});NavigationBarItem(tab==2,{game=null;tab=2},icon={Text("👤")},label={Text("Profile")})}}){pad->
  if(game!=null){GamePage(game!!,{game=null},{wins++})}
  else LazyColumn(Modifier.fillMaxSize().padding(pad).padding(horizontal=18.dp),verticalArrangement=Arrangement.spacedBy(14.dp),contentPadding=PaddingValues(top=22.dp,bottom=24.dp)){
@@ -52,8 +54,8 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  item{Text("👤 Player profile",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold)}
  item{PanelInfo("Device profile","Your display name is stored on this device. Username reservation and cross-device recovery are not active until the Appwrite profile function is deployed.")}
  item{OutlinedTextField(value=nameInput,onValueChange={nameInput=it.take(24)},label={Text("Choose a username")},singleLine=true,modifier=Modifier.fillMaxWidth(),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Color.White,unfocusedTextColor=Color.White))}
- item{Button(onClick={if(nameInput.trim().length>=3)username=nameInput.trim()},modifier=Modifier.fillMaxWidth(),enabled=nameInput.trim().length>=3){Text("Save username")}}
- item{Text(if(username.isBlank())"No username saved" else "Player: $username",color=mint,fontWeight=FontWeight.Bold)}
+ item{Button(onClick={scope.launch{try{val result=JSONObject(AppwriteSessionManager.callApi("/profile/register","POST",JSONObject().put("username",nameInput.trim()).toString()));if(result.optBoolean("ok")){username=result.getJSONObject("player").optString("username",nameInput.trim());cloudMessage="Username successfully reserved in Appwrite."}else cloudMessage=result.optString("message","Could not reserve username.")}catch(e:Exception){cloudMessage=e.message ?: "Username registration failed."}}},modifier=Modifier.fillMaxWidth(),enabled=nameInput.trim().length>=3){Text("Reserve username")}}
+ item{Text(if(username.isBlank())"No username saved" else "Player: $username",color=mint,fontWeight=FontWeight.Bold)}\n item{Text(cloudMessage,color=Color(0xFFBDBAD4),fontSize=12.sp)}
  item{PanelInfo("Coins & rewards","Coins are not enabled in this build. Rewarded ads and server-side reward verification must be integrated before coins can be safely issued.")}
  }
  }
