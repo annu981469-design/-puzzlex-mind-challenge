@@ -1,0 +1,168 @@
+package com.puzzlex.mindchallenge
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlin.math.hypot
+import kotlin.random.Random
+
+private data class ArrowCell(val x:Int,val y:Int)
+private data class ArrowPiece(val id:Int,val cells:List<ArrowCell>,val dx:Int,val dy:Int)
+private object ArrowPuzzleLogic {
+    const val size=8
+    fun generate(level:Int):List<ArrowPiece> {
+        val random=Random(level*7919+0x51A7)
+        val occupied=mutableSetOf<ArrowCell>()
+        val pieces=mutableListOf<ArrowPiece>()
+        val target=(8+level/2).coerceAtMost(20)
+        var attempts=0
+        while(pieces.size<target && attempts<target*180){
+            attempts++
+            val dxdy=listOf(ArrowCell(1,0),ArrowCell(-1,0),ArrowCell(0,1),ArrowCell(0,-1)).random(random)
+            val head=ArrowCell(random.nextInt(size),random.nextInt(size))
+            var ray=ArrowCell(head.x+dxdy.x,head.y+dxdy.y)
+            var rayClear=true
+            while(ray.x in 0 until size && ray.y in 0 until size){
+                if(ray in occupied){rayClear=false;break}
+                ray=ArrowCell(ray.x+dxdy.x,ray.y+dxdy.y)
+            }
+            if(!rayClear) continue
+            val length=random.nextInt(3,6)
+            val cells=mutableListOf(head)
+            var cursor=ArrowCell(head.x-dxdy.x,head.y-dxdy.y)
+            if(cursor.x !in 0 until size || cursor.y !in 0 until size || cursor in occupied) continue
+            cells.add(0,cursor)
+            var valid=true
+            while(cells.size<length){
+                val last=cells.first()
+                val options=listOf(ArrowCell(1,0),ArrowCell(-1,0),ArrowCell(0,1),ArrowCell(0,-1)).shuffled(random)
+                val next=options.asSequence().map{ArrowCell(last.x+it.x,last.y+it.y)}
+                    .firstOrNull{it.x in 0 until size && it.y in 0 until size && it !in occupied && it !in cells}
+                if(next==null){valid=false;break}
+                cells.add(0,next)
+            }
+            if(!valid) continue
+            val piece=ArrowPiece(pieces.size,cells,dxdy.x,dxdy.y)
+            pieces.add(piece);occupied.addAll(cells)
+        }
+        return pieces
+    }
+    fun canExit(piece:ArrowPiece,all:List<ArrowPiece>):Boolean {
+        val occupied=all.asSequence().filter{it.id!=piece.id}.flatMap{it.cells.asSequence()}.toHashSet()
+        val head=piece.cells.last()
+        var p=ArrowCell(head.x+piece.dx,head.y+piece.dy)
+        while(p.x in 0 until size && p.y in 0 until size){
+            if(p in occupied)return false
+            p=ArrowCell(p.x+piece.dx,p.y+piece.dy)
+        }
+        return true
+    }
+    fun hit(piece:ArrowPiece,point:Offset,w:Float,h:Float):Float {
+        val cell=w/size
+        val pts=piece.cells.map{Offset((it.x+.5f)*cell,(it.y+.5f)*cell)}
+        var best=Float.MAX_VALUE
+        for(i in 0 until pts.lastIndex){
+            val a=pts[i];val b=pts[i+1];val vx=b.x-a.x;val vy=b.y-a.y
+            val t=(((point.x-a.x)*vx+(point.y-a.y)*vy)/(vx*vx+vy*vy)).coerceIn(0f,1f)
+            val d=hypot(point.x-(a.x+t*vx),point.y-(a.y+t*vy))
+            if(d<best)best=d
+        }
+        return best
+    }
+}
+@Composable
+internal fun ArrowPuzzleGame(win:()->Unit) {
+    var level by remember{mutableIntStateOf(1)}
+    var arrows by remember(level){mutableStateOf(ArrowPuzzleLogic.generate(level))}
+    var lives by remember(level){mutableIntStateOf(3)}
+    var escaped by remember(level){mutableIntStateOf(0)}
+    var hintId by remember{mutableIntStateOf(-1)}
+    var message by remember{mutableStateOf("पहले खुले रास्ते वाला तीर चुनें।")}
+    var movingId by remember{mutableIntStateOf(-1)}
+    LaunchedEffect(movingId){
+        if(movingId>=0){
+            delay(220)
+            arrows=arrows.filterNot{it.id==movingId}
+            escaped++
+            movingId=-1
+            hintId=-1
+            if(arrows.isEmpty()){
+                win()
+                level++
+                message="शानदार! अगला लेवल शुरू हो गया।"
+            }else message="तीर बाहर निकल गया। अगला रास्ता खोजें।"
+        }
+    }
+    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){
+        Text("➤ Arrow Escape  •  Level $level",color=Color.White,fontSize=23.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.ExtraBold)
+        Text("तीर की दिशा में रास्ता खाली हो तभी टैप करें।",color=Color.LightGray,fontSize=13.sp)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
+            Column { Text("❤️  ".repeat(lives).ifEmpty{"लाइफ खत्म"},color=Color(0xFFFF7185));Text("लाइफ",color=Color.LightGray,fontSize=10.sp) }
+            Column(horizontalAlignment=Alignment.End){Text("${escaped}/${escaped+arrows.size} बाहर",color=Color(0xFF286B60),fontWeight=androidx.compose.ui.text.font.FontWeight.Bold);Text("प्रोग्रेस",color=Color.Gray,fontSize=10.sp)}
+        }
+        LinearProgressIndicator(progress={if(escaped+arrows.size==0)1f else escaped.toFloat()/(escaped+arrows.size)},modifier=Modifier.fillMaxWidth(),color=Color(0xFF258C78),trackColor=Color(0xFFE1E8E4))
+        Canvas(Modifier.fillMaxWidth().aspectRatio(1f).background(Color(0xFFF4F1E8),RoundedCornerShape(18.dp)).pointerInput(arrows,movingId){
+            detectTapGestures { tap ->
+                if(movingId<0){
+                    val cell=size.width/ArrowPuzzleLogic.size
+                    val chosen=arrows.map{it to ArrowPuzzleLogic.hit(it,tap,size.width,size.height)}
+                        .filter{it.second<cell*.43f}.minByOrNull{it.second}?.first
+                    if(chosen!=null){
+                        if(ArrowPuzzleLogic.canExit(chosen,arrows)){
+                            movingId=chosen.id;message="खुला रास्ता! तीर बाहर जा रहा है…"
+                        }else{
+                            lives--
+                            hintId=-1
+                            message=if(lives<=0){"तीन लाइफ खत्म। लेवल फिर से शुरू करें।"}else{"रास्ता बंद है! एक लाइफ कम हुई।"}
+                        }
+                    }
+                }
+            }
+        }.padding(8.dp)
+        ){
+            val cell=size.width/ArrowPuzzleLogic.size
+            for(i in 0..ArrowPuzzleLogic.size){
+                val p=i*cell
+                drawLine(Color(0x1D718078),Offset(p,0f),Offset(p,size.height),1f)
+                drawLine(Color(0x1D718078),Offset(0f,p),Offset(size.width,p),1f)
+            }
+            arrows.forEach{piece->
+                val pts=piece.cells.map{Offset((it.x+.5f)*cell,(it.y+.5f)*cell)}
+                val path=Path().apply{moveTo(pts.first().x,pts.first().y);pts.drop(1).forEach{lineTo(it.x,it.y)}}
+                val tint=when{piece.id==hintId->Color(0xFFFFA52F);piece.id==movingId->Color(0xFF27A98B);else->Color(0xFF286F83)}
+                drawPath(path,tint,style=Stroke(width=cell*.19f,cap=StrokeCap.Round))
+                val head=pts.last()
+                val tip=Offset(head.x+piece.dx*cell*.36f,head.y+piece.dy*cell*.36f)
+                val side=Offset(-piece.dy*cell*.20f,piece.dx*cell*.20f)
+                drawLine(tint,tip,Offset(head.x-piece.dx*cell*.18f+side.x,head.y-piece.dy*cell*.18f+side.y),cell*.13f,StrokeCap.Round)
+                drawLine(tint,tip,Offset(head.x-piece.dx*cell*.18f-side.x,head.y-piece.dy*cell*.18f-side.y),cell*.13f,StrokeCap.Round)
+            }
+        }
+        Text(message,color=Color(0xFF286B60),fontSize=13.sp)
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            Button(onClick={
+                val safe=arrows.firstOrNull{ArrowPuzzleLogic.canExit(it,arrows)}
+                hintId=safe?.id ?: -1
+                message=if(safe!=null)"हिंट: नारंगी तीर अभी बाहर निकल सकता है।" else "अभी कोई खुला रास्ता नहीं मिला।"
+            },modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF286F83))){Text("💡 Hint")}
+            OutlinedButton(onClick={arrows=ArrowPuzzleLogic.generate(level);lives=3;escaped=0;hintId=-1;movingId=-1;message="लेवल फिर से शुरू हुआ।"},modifier=Modifier.weight(1f)){Text("↻ Restart")}
+        }
+        if(lives<=0) Button(onClick={arrows=ArrowPuzzleLogic.generate(level);lives=3;escaped=0;hintId=-1;message="फिर कोशिश करें!"},modifier=Modifier.fillMaxWidth()){Text("Try level again")}
+    }
+}
