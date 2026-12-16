@@ -122,7 +122,7 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
         LinearProgressIndicator(progress={if(escaped+arrows.size==0)1f else escaped.toFloat()/(escaped+arrows.size)},modifier=Modifier.fillMaxWidth(),color=Color(0xFF258C78),trackColor=Color(0xFFE1E8E4))
         Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp).background(Color(0xFFF4F1E8),RoundedCornerShape(18.dp)).pointerInput(arrows,movingId){
             detectTapGestures { tap ->
-                if(movingId<0){
+                if(movingId<0 && lives>0){
                     val cell=size.width.toFloat()/ArrowPuzzleLogic.size
                     val chosen=arrows.map{it to ArrowPuzzleLogic.hit(it,tap,size.width.toFloat(),size.height.toFloat())}
                         .filter{it.second<cell*.43f}.minByOrNull{it.second}?.first
@@ -137,7 +137,7 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
                     }
                 }
             }
-        }.padding(8.dp)
+        }
         ){
             val cell=size.width/ArrowPuzzleLogic.size
             for(i in 0..ArrowPuzzleLogic.size){
