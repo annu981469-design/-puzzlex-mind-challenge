@@ -49,7 +49,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  item{Text("PuzzleX",fontSize=32.sp,fontWeight=FontWeight.Black,color=Color.White);Text("PLAY. THINK. CONQUER.",color=violet,letterSpacing=2.sp);Text(status,color=mint,fontSize=12.sp);Spacer(Modifier.height(4.dp));Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Stat("GAMES PLAYED",played.toString(),Modifier.weight(1f));Stat("WINS",wins.toString(),Modifier.weight(1f))}}
  if(tab==0){
  item{Text("Choose your challenge",fontSize=22.sp,fontWeight=FontWeight.Bold,color=Color.White)}
- items(modes){m->Card(Modifier.fillMaxWidth().clickable{launchGame(m)},colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(20.dp)){Column(Modifier.padding(14.dp)){Box(Modifier.fillMaxWidth().height(124.dp).background(when(m.id){"rope"->Color(0xFF243C5A);"picture"->Color(0xFF55375E);"number"->Color(0xFF31534F);"memory"->Color(0xFF4C3C66);"daily"->Color(0xFF59482D);else->Color(0xFF284D67)},RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){Text(m.art,fontSize=50.sp)};Spacer(Modifier.height(10.dp));Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(m.name,color=Color.White,fontWeight=FontWeight.Bold,fontSize=18.sp);Text(m.desc,color=Color(0xFFBDBAD4),fontSize=12.sp)};Button(onClick={launchGame(m)}){Text("PLAY")}};Text("How to play: "+m.desc,color=Color.Gray,fontSize=11.sp)}}}
+ items(modes){m->Card(Modifier.fillMaxWidth().clickable{launchGame(m)},colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(20.dp)){Column(Modifier.padding(14.dp)){Box(Modifier.fillMaxWidth().height(124.dp).background(when(m.id){"rope"->Color(0xFF243C5A);"picture"->Color(0xFF55375E);"number"->Color(0xFF31534F);"memory"->Color(0xFF4C3C66);"daily"->Color(0xFF59482D);else->Color(0xFF284D67)},RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){if(m.id=="rope") ArrowHomeArt() else Text(m.art,fontSize=50.sp)};Spacer(Modifier.height(10.dp));Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(m.name,color=Color.White,fontWeight=FontWeight.Bold,fontSize=18.sp);Text(m.desc,color=Color(0xFFBDBAD4),fontSize=12.sp)};Button(onClick={launchGame(m)}){Text("PLAY")}};Text("How to play: "+m.desc,color=Color.Gray,fontSize=11.sp)}}}
  item{Text("Games are playable offline. Cloud profile and game sessions sync to Appwrite; verified rewards and ranked competition are still in development.",color=Color.Gray,fontSize=11.sp)}
  }else if(tab==1){
  item{Text("🏆 Weekly leaderboard",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold)}
@@ -66,6 +66,27 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  }
  }
  }}
+@Composable private fun ArrowHomeArt(){
+ Canvas(Modifier.fillMaxSize().padding(18.dp)){
+  val w=size.width; val h=size.height
+  val paths=listOf(
+   listOf(Offset(w*.12f,h*.78f),Offset(w*.12f,h*.48f),Offset(w*.42f,h*.48f),Offset(w*.42f,h*.18f)),
+   listOf(Offset(w*.30f,h*.86f),Offset(w*.58f,h*.86f),Offset(w*.58f,h*.56f),Offset(w*.84f,h*.56f)),
+   listOf(Offset(w*.70f,h*.16f),Offset(w*.70f,h*.38f),Offset(w*.90f,h*.38f))
+  )
+  val colors=listOf(Color(0xFFFF7043),Color(0xFF4FC3F7),Color(0xFF69D6A3))
+  paths.forEachIndexed{index,points->
+   val path=Path().apply{moveTo(points.first().x,points.first().y);points.drop(1).forEach{lineTo(it.x,it.y)}}
+   val color=colors[index]
+   drawPath(path,color,style=Stroke(width=9f,cap=StrokeCap.Round))
+   val tip=points.last(); val prev=points[points.lastIndex-1]
+   val dx=tip.x-prev.x;val dy=tip.y-prev.y;val len=kotlin.math.sqrt(dx*dx+dy*dy).coerceAtLeast(1f)
+   val ux=dx/len;val uy=dy/len;val wing=Offset(-uy*10f,ux*10f)
+   drawLine(color,tip,Offset(tip.x-ux*22f+wing.x,tip.y-uy*22f+wing.y),7f,StrokeCap.Round)
+   drawLine(color,tip,Offset(tip.x-ux*22f-wing.x,tip.y-uy*22f-wing.y),7f,StrokeCap.Round)
+  }
+ }
+}
 @Composable private fun Stat(label:String,value:String,modifier:Modifier){Card(modifier,colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(16.dp)){Column(Modifier.padding(14.dp)){Text(label,color=Color.LightGray,fontSize=10.sp);Text(value,color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)}}}
 @Composable private fun PanelInfo(title:String,body:String){Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(18.dp)){Text(title,color=Color.White,fontWeight=FontWeight.Bold,fontSize=17.sp);Spacer(Modifier.height(8.dp));Text(body,color=Color(0xFFBDBAD4),fontSize=13.sp)}}}
 @Composable private fun GamePage(id:String,back:()->Unit,win:()->Unit){var awarded by remember(id){mutableStateOf(false)};val safeWin={if(!awarded){awarded=true;win()}};Column(Modifier.fillMaxSize().background(bg).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){Text("‹  ALL GAMES",color=mint,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{back()}.padding(vertical=5.dp));when(id){"rope"->RopeGame(safeWin);"picture"->PictureGame(safeWin);"number"->NumberGame(safeWin);"memory"->MemoryGame(safeWin);"gk"->GeneralKnowledgeGame(safeWin);else->DailyGame(safeWin)}}}
