@@ -72,22 +72,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
 @Composable private fun Heading(title:String,desc:String){Text(title,color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text(desc,color=Color.LightGray,fontSize=13.sp)}
 @Composable private fun Msg(s:String){Text(s,color=mint,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(vertical=5.dp))}
 @Composable private fun Choice(s:String,on:()->Unit){Button(onClick=on,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=panel)){Text(s,color=Color.White)}}
-@Composable private fun RopeGame(win:()->Unit) {
- var level by remember { mutableIntStateOf(1) }
- var arrows by remember(level) { mutableStateOf(PuzzleLogic.arrowDirections(level,System.currentTimeMillis())) }
- var removed by remember(level) { mutableIntStateOf(0) }
- var message by remember { mutableStateOf("Tap an arrow with a clear path to the edge.") }
- Heading("➡️ Arrow Escape • Level $level","Tap clear arrows to make them fly off the board.")
- Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("Arrows left: ${arrows.count{it.isNotEmpty()}}",color=mint);Text("Removed: $removed",color=Color.LightGray)}
- Column(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(18.dp)).padding(9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-  repeat(4){r->Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){repeat(4){c->val idx=r*4+c;val d=arrows[idx];val glyph=when(d){"UP"->"↰";"DOWN"->"↳";"LEFT"->"↲";"RIGHT"->"↱";else->"·"}
-   Card(Modifier.weight(1f).aspectRatio(1f).clickable(enabled=d.isNotEmpty()){if(PuzzleLogic.arrowCanExit(idx,arrows)){arrows=arrows.toMutableList().also{it[idx]=""};removed++;if(arrows.all{it.isEmpty()}){win();level++;removed=0;arrows=PuzzleLogic.arrowDirections(level,System.nanoTime());message="🎉 Previous level complete! Level $level started."}else message="Arrow escaped! Find another clear path."}else message="Blocked! Choose an arrow with a clear path."},colors=CardDefaults.cardColors(containerColor=if(d.isEmpty())Color(0xFF17202B) else Color(0xFF34435D)),shape=RoundedCornerShape(12.dp)){Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(glyph,color=Color.White,fontSize=30.sp,fontWeight=FontWeight.Bold)}}
-  }}}
- }
- Msg(message)
- Text("Rule: arrows cannot pass through another arrow.",color=Color.LightGray,fontSize=12.sp)
- Choice("Restart level"){arrows=PuzzleLogic.arrowDirections(level,System.nanoTime());removed=0;message="Board reset."}
-}
+@Composable private fun RopeGame(win:()->Unit) { ArrowPuzzleGame(win) }
 @Composable private fun PictureGame(win:()->Unit){
  var level by remember{mutableIntStateOf(1)};val seed=remember{System.currentTimeMillis()};val q=remember(level){PuzzleLogic.pictureQuestion(level,seed)};var msg by remember{mutableStateOf("Choose the correct answer.")}
  Heading("🖼️ Picture Quiz • Level $level","Identify the picture to move to the next level.")
