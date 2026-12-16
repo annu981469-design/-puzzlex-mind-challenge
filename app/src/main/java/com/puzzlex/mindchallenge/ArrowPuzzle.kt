@@ -120,8 +120,8 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
         Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp).background(Color(0xFFF4F1E8),RoundedCornerShape(18.dp)).pointerInput(arrows,movingId){
             detectTapGestures { tap ->
                 if(movingId<0){
-                    val cell=size.width/ArrowPuzzleLogic.size
-                    val chosen=arrows.map{it to ArrowPuzzleLogic.hit(it,tap,size.width,size.height)}
+                    val cell=size.width.toFloat()/ArrowPuzzleLogic.size
+                    val chosen=arrows.map{it to ArrowPuzzleLogic.hit(it,tap,size.width.toFloat(),size.height.toFloat())}
                         .filter{it.second<cell*.43f}.minByOrNull{it.second}?.first
                     if(chosen!=null){
                         if(ArrowPuzzleLogic.canExit(chosen,arrows)){
