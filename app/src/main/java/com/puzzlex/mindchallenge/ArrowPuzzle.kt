@@ -86,6 +86,10 @@ private object ArrowPuzzleLogic {
         return best
     }
 }
+private fun strengthSmoothstep(value:Float):Float {
+    val t=value.coerceIn(0f,1f)
+    return t*t*(3f-2f*t)
+}
 @Composable
 internal fun ArrowPuzzleGame(win:()->Unit) {
     var level by remember{mutableIntStateOf(1)}
@@ -159,8 +163,27 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
                     piece.dy>0 -> ArrowPuzzleLogic.size-piece.cells.minOf{it.y}+1
                     else -> piece.cells.maxOf{it.y}+2
                 }
-                val shift=if(piece.id==movingId) Offset(piece.dx*cell*travelCells*moveProgress,piece.dy*cell*travelCells*moveProgress) else Offset.Zero
-                val pts=piece.cells.map{Offset((it.x+.5f)*cell,(it.y+.5f)*cell)+shift}
+                // First unbend the complete polyline into a straight arrow, then
+                // send that straight arrow out through the arrowhead direction.
+                val isMoving=piece.id==movingId
+                val straightenRaw=if(isMoving)((moveProgress/0.42f).coerceIn(0f,1f)) else 0f
+                val straighten=strengthSmoothstep(straightenRaw)
+                val exitRaw=if(isMoving)(((moveProgress-0.34f)/0.66f).coerceIn(0f,1f)) else 0f
+                val exitProgress=strengthSmoothstep(exitRaw)
+                val headIndex=piece.cells.lastIndex
+                val shift=if(isMoving) Offset(piece.dx*cell*travelCells*exitProgress,piece.dy*cell*travelCells*exitProgress) else Offset.Zero
+                val pts=piece.cells.mapIndexed{index,c->
+                    val original=Offset((c.x+.5f)*cell,(c.y+.5f)*cell)
+                    val stepsBehind=(headIndex-index).toFloat()
+                    val straight=Offset(
+                        (piece.cells.last().x+.5f)*cell-piece.dx*cell*stepsBehind,
+                        (piece.cells.last().y+.5f)*cell-piece.dy*cell*stepsBehind
+                    )
+                    Offset(
+                        original.x+(straight.x-original.x)*straighten,
+                        original.y+(straight.y-original.y)*straighten
+                    )+shift
+                }
                 val path=Path().apply{moveTo(pts.first().x,pts.first().y);pts.drop(1).forEach{lineTo(it.x,it.y)}}
                 val tint=if(piece.id==hintId) Color(0xFFFFA52F) else arrowColors[piece.id%arrowColors.size]
                 drawPath(path,tint,style=Stroke(width=cell*.19f,cap=StrokeCap.Round))
