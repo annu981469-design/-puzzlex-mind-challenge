@@ -80,7 +80,7 @@ private object ArrowPuzzleLogic {
         for(i in 0 until pts.lastIndex){
             val a=pts[i];val b=pts[i+1];val vx=b.x-a.x;val vy=b.y-a.y
             val t=(((point.x-a.x)*vx+(point.y-a.y)*vy)/(vx*vx+vy*vy)).coerceIn(0f,1f)
-            val d=hypot(point.x-(a.x+t*vx),point.y-(a.y+t*vy))
+            val ddx=(point.x-(a.x+t*vx)).toDouble(); val ddy=(point.y-(a.y+t*vy)).toDouble(); val d=kotlin.math.sqrt(ddx*ddx+ddy*ddy).toFloat()
             if(d<best)best=d
         }
         return best
@@ -113,7 +113,7 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
         Text("➤ Arrow Escape  •  Level $level",color=Color.White,fontSize=23.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.ExtraBold)
         Text("तीर की दिशा में रास्ता खाली हो तभी टैप करें।",color=Color.LightGray,fontSize=13.sp)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
-            Column { Text("❤️  ".repeat(lives).ifEmpty{"लाइफ खत्म"},color=Color(0xFFFF7185));Text("लाइफ",color=Color.LightGray,fontSize=10.sp) }
+            Column { Text("❤️  ".repeat(lives.coerceAtLeast(0)).ifEmpty{"लाइफ खत्म"},color=Color(0xFFFF7185));Text("लाइफ",color=Color.LightGray,fontSize=10.sp) }
             Column(horizontalAlignment=Alignment.End){Text("${escaped}/${escaped+arrows.size} बाहर",color=Color(0xFF286B60),fontWeight=androidx.compose.ui.text.font.FontWeight.Bold);Text("प्रोग्रेस",color=Color.Gray,fontSize=10.sp)}
         }
         LinearProgressIndicator(progress={if(escaped+arrows.size==0)1f else escaped.toFloat()/(escaped+arrows.size)},modifier=Modifier.fillMaxWidth(),color=Color(0xFF258C78),trackColor=Color(0xFFE1E8E4))
