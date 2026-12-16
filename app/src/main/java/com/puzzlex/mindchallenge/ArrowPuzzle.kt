@@ -99,7 +99,8 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
     LaunchedEffect(movingId){
         if(movingId>=0){
             moveProgress=0f
-            for(step in 1..10){ moveProgress=step/10f; delay(18) }
+            // Smoothly carry the complete bent arrow beyond the board edge.
+            for(step in 1..32){ moveProgress=step/32f; delay(16) }
             arrows=arrows.filterNot{it.id==movingId}
             escaped++
             movingId=-1
@@ -145,11 +146,23 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
                 drawLine(Color(0x1D718078),Offset(p,0f),Offset(p,size.height),1f)
                 drawLine(Color(0x1D718078),Offset(0f,p),Offset(size.width,p),1f)
             }
+            val arrowColors=listOf(
+                Color(0xFFE4572E), Color(0xFF2878B5), Color(0xFF2A9D68),
+                Color(0xFF8B5CC7), Color(0xFFE09B24), Color(0xFFD94F91),
+                Color(0xFF168C91), Color(0xFF6677C8), Color(0xFF9A6A3A),
+                Color(0xFF78952E), Color(0xFFC44D4D), Color(0xFF397D78)
+            )
             arrows.forEach{piece->
-                val shift=if(piece.id==movingId) Offset(piece.dx*cell*2f*moveProgress,piece.dy*cell*2f*moveProgress) else Offset.Zero
+                val travelCells=when {
+                    piece.dx>0 -> ArrowPuzzleLogic.size-piece.cells.minOf{it.x}+1
+                    piece.dx<0 -> piece.cells.maxOf{it.x}+2
+                    piece.dy>0 -> ArrowPuzzleLogic.size-piece.cells.minOf{it.y}+1
+                    else -> piece.cells.maxOf{it.y}+2
+                }
+                val shift=if(piece.id==movingId) Offset(piece.dx*cell*travelCells*moveProgress,piece.dy*cell*travelCells*moveProgress) else Offset.Zero
                 val pts=piece.cells.map{Offset((it.x+.5f)*cell,(it.y+.5f)*cell)+shift}
                 val path=Path().apply{moveTo(pts.first().x,pts.first().y);pts.drop(1).forEach{lineTo(it.x,it.y)}}
-                val tint=when{piece.id==hintId->Color(0xFFFFA52F);piece.id==movingId->Color(0xFF27A98B);else->Color(0xFF286F83)}
+                val tint=if(piece.id==hintId) Color(0xFFFFA52F) else arrowColors[piece.id%arrowColors.size]
                 drawPath(path,tint,style=Stroke(width=cell*.19f,cap=StrokeCap.Round))
                 val head=pts.last()
                 val tip=Offset(head.x+piece.dx*cell*.36f,head.y+piece.dy*cell*.36f)
