@@ -1,5 +1,8 @@
 package com.puzzlex.mindchallenge
 
+import android.media.AudioManager
+import android.media.ToneGenerator
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,12 +28,12 @@ import kotlin.random.Random
 private data class ArrowCell(val x:Int,val y:Int)
 private data class ArrowPiece(val id:Int,val cells:List<ArrowCell>,val dx:Int,val dy:Int)
 private object ArrowPuzzleLogic {
-    const val size=8
+    const val size=14
     fun generate(level:Int):List<ArrowPiece> {
         val random=Random(level*7919+0x51A7)
         val occupied=mutableSetOf<ArrowCell>()
         val pieces=mutableListOf<ArrowPiece>()
-        val target=(8+level/2).coerceAtMost(20)
+        val target=30+(level-1)*2+((level-1)/2)
         var attempts=0
         while(pieces.size<target && attempts<target*180){
             attempts++
@@ -43,7 +46,7 @@ private object ArrowPuzzleLogic {
                 ray=ArrowCell(ray.x+dxdy.x,ray.y+dxdy.y)
             }
             if(!rayClear) continue
-            val length=random.nextInt(3,6)
+            val length=random.nextInt(3,if(level<4)5 else 6)
             val cells=mutableListOf(head)
             var cursor=ArrowCell(head.x-dxdy.x,head.y-dxdy.y)
             if(cursor.x !in 0 until size || cursor.y !in 0 until size || cursor in occupied) continue
@@ -92,6 +95,9 @@ private fun strengthSmoothstep(value:Float):Float {
 }
 @Composable
 internal fun ArrowPuzzleGame(win:()->Unit) {
+    val context=LocalContext.current
+    val exitSound= remember { ToneGenerator(AudioManager.STREAM_MUSIC,75) }
+    DisposableEffect(exitSound) { onDispose { exitSound.release() } }
     var level by remember{mutableIntStateOf(1)}
     var arrows by remember(level){mutableStateOf(ArrowPuzzleLogic.generate(level))}
     var lives by remember(level){mutableIntStateOf(3)}
@@ -103,8 +109,9 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
     LaunchedEffect(movingId){
         if(movingId>=0){
             moveProgress=0f
-            // Smoothly carry the complete bent arrow beyond the board edge.
+            // Straighten the bent arrow, then move it beyond the board edge.
             for(step in 1..32){ moveProgress=step/32f; delay(16) }
+            exitSound.startTone(ToneGenerator.TONE_PROP_ACK,180)
             arrows=arrows.filterNot{it.id==movingId}
             escaped++
             movingId=-1
@@ -119,7 +126,7 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
     }
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){
         Text("➤ Arrow Escape  •  Level $level",color=Color.White,fontSize=23.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.ExtraBold)
-        Text("तीर की दिशा में रास्ता खाली हो तभी टैप करें।",color=Color.LightGray,fontSize=13.sp)
+        Text("कम से कम 30 तीर • हर अगले लेवल में 2–3 तीर और",color=Color.LightGray,fontSize=13.sp)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
             Column { Text("❤️  ".repeat(lives.coerceAtLeast(0)).ifEmpty{"लाइफ खत्म"},color=Color(0xFFFF7185));Text("लाइफ",color=Color.LightGray,fontSize=10.sp) }
             Column(horizontalAlignment=Alignment.End){Text("${escaped}/${escaped+arrows.size} बाहर",color=Color(0xFF286B60),fontWeight=androidx.compose.ui.text.font.FontWeight.Bold);Text("प्रोग्रेस",color=Color.Gray,fontSize=10.sp)}
