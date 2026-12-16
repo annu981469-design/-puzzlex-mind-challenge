@@ -117,7 +117,7 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
             Column(horizontalAlignment=Alignment.End){Text("${escaped}/${escaped+arrows.size} बाहर",color=Color(0xFF286B60),fontWeight=androidx.compose.ui.text.font.FontWeight.Bold);Text("प्रोग्रेस",color=Color.Gray,fontSize=10.sp)}
         }
         LinearProgressIndicator(progress={if(escaped+arrows.size==0)1f else escaped.toFloat()/(escaped+arrows.size)},modifier=Modifier.fillMaxWidth(),color=Color(0xFF258C78),trackColor=Color(0xFFE1E8E4))
-        Canvas(Modifier.fillMaxWidth().aspectRatio(1f).background(Color(0xFFF4F1E8),RoundedCornerShape(18.dp)).pointerInput(arrows,movingId){
+        Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp).background(Color(0xFFF4F1E8),RoundedCornerShape(18.dp)).pointerInput(arrows,movingId){
             detectTapGestures { tap ->
                 if(movingId<0){
                     val cell=size.width/ArrowPuzzleLogic.size
