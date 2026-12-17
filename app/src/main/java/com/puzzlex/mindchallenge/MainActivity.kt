@@ -120,9 +120,23 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  item{Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Button(onClick={language="hi"},colors=ButtonDefaults.buttonColors(containerColor=if(language=="hi")violet else panel)){Text("हिंदी")};Button(onClick={language="en"},colors=ButtonDefaults.buttonColors(containerColor=if(language=="en")violet else panel)){Text("English")}}}
  
  item{OutlinedTextField(value=nameInput,onValueChange={nameInput=cleanUsername(it)},label={Text(tr("अपना यूज़रनेम चुनें","Choose a username"))},singleLine=true,modifier=Modifier.fillMaxWidth(),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Color.White,unfocusedTextColor=Color.White))}
- item{Button(onClick={scope.launch{try{val requested=cleanUsername(nameInput); val profile=JSONObject(AppwriteSessionManager.callApi("/profile")); val existing=profile.optJSONObject("player"); if(profile.optBoolean("registered") && existing!=null && cleanUsername(existing.optString("username")).equals(requested,ignoreCase=true)){username=cleanUsername(existing.optString("username"));nameInput=username;cloudMessage="Username successfully saved."}else{val result=JSONObject(AppwriteSessionManager.callApi("/profile/register","POST",JSONObject().put("username",requested).toString()));if(result.optBoolean("ok")){username=cleanUsername(result.getJSONObject("player").optString("username",requested));nameInput=username;cloudMessage="Username successfully saved."}else cloudMessage="Username could not be saved. Please try again."}}catch(e:Exception){cloudMessage="Username could not be saved. Please try again."}}},modifier=Modifier.fillMaxWidth(),enabled=nameInput.trim().length>=3 && status.contains("connected")){Text(tr("यूज़रनेम सेव करें","Save username"))}}
+ item{Button(onClick={
+ val requested=cleanUsername(nameInput)
+ if(requested.length>=3){
+ username=requested
+ nameInput=requested
+ prefs.edit().putString("username",requested).apply()
+ cloudMessage="Local username saved."
+ if(status.contains("connected")) scope.launch{
+ try{
+ val result=JSONObject(AppwriteSessionManager.callApi("/profile/register","POST",JSONObject().put("username",requested).toString()))
+ cloudMessage=if(result.optBoolean("ok")) "Cloud username saved." else "Cloud sync unavailable."
+ }catch(e:Exception){cloudMessage="Cloud sync unavailable. Local name is saved."}
+ }
+ }
+ },modifier=Modifier.fillMaxWidth(),enabled=nameInput.trim().length>=3){Text(tr("यूज़रनेम सेव करें","Save username"))}}
  item{Text(if(username.isBlank())tr("अभी यूज़रनेम सेव नहीं है","No username saved") else tr("खिलाड़ी: $username","Player: $username"),color=mint,fontWeight=FontWeight.Bold)}
- item{Text(when{cloudMessage.contains("successfully")->tr("यूज़रनेम सफलतापूर्वक सेव हो गया।","Username saved successfully.");cloudMessage.contains("Profile loaded")||cloudMessage.contains("Choose")->tr("अपना यूज़रनेम यहाँ सेव कर सकते हैं।","You can save your username here.");else->tr("यूज़रनेम सेव नहीं हो सका। दोबारा कोशिश करें।","Username could not be saved. Please try again.")},color=Color(0xFFBDBAD4),fontSize=12.sp)}
+ item{Text(when{cloudMessage=="Cloud username saved."->tr("यूज़रनेम सेव और सिंक हो गया।","Username saved and synced.");cloudMessage.startsWith("Local username saved")||cloudMessage.startsWith("Cloud sync unavailable")->tr("नाम इस फोन में सेव है। क्लाउड सिंक उपलब्ध नहीं भी हो सकता है।","Name saved on this phone. Cloud sync may be unavailable.");else->tr("यहाँ अपना यूज़रनेम सेव करें।","Save your username here.")},color=Color(0xFFBDBAD4),fontSize=12.sp)}
  
  }
  }
