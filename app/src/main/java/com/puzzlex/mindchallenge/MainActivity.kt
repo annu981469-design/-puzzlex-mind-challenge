@@ -31,6 +31,62 @@ import org.json.JSONObject
 internal var puzzleLanguage by mutableStateOf("hi")
 internal fun tr(hi:String,en:String)=if(puzzleLanguage=="hi") hi else en
 private fun cleanUsername(value:String)=value.filter{ch->ch.code in 48..57 || ch.code in 65..90 || ch.code in 97..122 || ch.code==95}.take(24)
+private val hindiGameText = mapOf(
+ "Which one is a fruit?" to "इनमें से फल कौन-सा है?",
+ "Which is used for transport?" to "इनमें से यातायात के लिए किसका उपयोग होता है?",
+ "Which animal has a trunk?" to "किस जानवर की सूँड़ होती है?",
+ "Which is a flower?" to "इनमें से फूल कौन-सा है?",
+ "Which one flies in the sky?" to "आसमान में कौन उड़ता है?",
+ "Which is a juicy fruit?" to "रसदार फल कौन-सा है?",
+ "Which bird cannot fly?" to "कौन-सा पक्षी उड़ नहीं सकता?",
+ "Which vehicle helps put out fires?" to "आग बुझाने में कौन-सा वाहन मदद करता है?",
+ "Which insect makes honey?" to "कौन-सा कीड़ा शहद बनाता है?",
+ "What shines in the night sky?" to "रात के आकाश में क्या चमकता है?",
+ "Apple" to "सेब", "Car" to "कार", "Clock" to "घड़ी", "Cloud" to "बादल", "Bicycle" to "साइकिल", "Cup" to "कप",
+ "Tiger" to "बाघ", "Rabbit" to "खरगोश", "Elephant" to "हाथी", "Sunflower" to "सूरजमुखी", "Mountain" to "पहाड़", "Spoon" to "चम्मच",
+ "Airplane" to "हवाई जहाज़", "Chair" to "कुर्सी", "Shoe" to "जूता", "Book" to "किताब", "Watermelon" to "तरबूज",
+ "Eagle" to "चील", "Penguin" to "पेंगुइन", "Parrot" to "तोता", "Fire truck" to "दमकल", "Tractor" to "ट्रैक्टर",
+ "Ant" to "चींटी", "Bee" to "मधुमक्खी", "Fly" to "मक्खी", "Moon" to "चाँद", "Stone" to "पत्थर", "Leaf" to "पत्ता",
+ "Which planet is known as the Red Planet?" to "किस ग्रह को लाल ग्रह कहा जाता है?",
+ "What is the capital of India?" to "भारत की राजधानी क्या है?",
+ "How many days are there in a leap year?" to "लीप वर्ष में कितने दिन होते हैं?",
+ "Which is the largest ocean on Earth?" to "पृथ्वी का सबसे बड़ा महासागर कौन-सा है?",
+ "What is the national animal of India?" to "भारत का राष्ट्रीय पशु कौन-सा है?",
+ "Which gas do plants absorb from the air?" to "पौधे हवा से कौन-सी गैस लेते हैं?",
+ "How many sides does a hexagon have?" to "षट्भुज की कितनी भुजाएँ होती हैं?",
+ "Which is the fastest land animal?" to "सबसे तेज़ दौड़ने वाला स्थलीय जानवर कौन-सा है?",
+ "Who wrote the Indian national anthem?" to "भारत का राष्ट्रगान किसने लिखा?",
+ "Which organ pumps blood around the body?" to "शरीर में रक्त पंप करने वाला अंग कौन-सा है?",
+ "What is the currency of Japan?" to "जापान की मुद्रा क्या है?",
+ "Which continent is the Sahara Desert in?" to "सहारा रेगिस्तान किस महाद्वीप में है?",
+ "At what temperature does water freeze in Celsius?" to "सेल्सियस में पानी किस तापमान पर जमता है?",
+ "Which is the closest star to Earth?" to "पृथ्वी के सबसे निकट तारा कौन-सा है?",
+ "How many players are on the field for one football team?" to "फुटबॉल की एक टीम के कितने खिलाड़ी मैदान में होते हैं?",
+ "Which metal is liquid at room temperature?" to "कमरे के तापमान पर कौन-सी धातु तरल होती है?",
+ "Which language is primarily spoken in Brazil?" to "ब्राज़ील में मुख्य रूप से कौन-सी भाषा बोली जाती है?",
+ "What is the largest mammal?" to "सबसे बड़ा स्तनधारी जीव कौन-सा है?",
+ "Which instrument measures temperature?" to "तापमान मापने वाला यंत्र कौन-सा है?",
+ "How many colours are traditionally named in a rainbow?" to "इंद्रधनुष में परंपरागत रूप से कितने रंग माने जाते हैं?",
+ "Venus" to "शुक्र", "Mars" to "मंगल", "Jupiter" to "बृहस्पति", "Mercury" to "बुध",
+ "Mumbai" to "मुंबई", "New Delhi" to "नई दिल्ली", "Kolkata" to "कोलकाता", "Chennai" to "चेन्नई",
+ "364" to "364", "365" to "365", "366" to "366", "367" to "367",
+ "Atlantic" to "अटलांटिक", "Indian" to "हिंद महासागर", "Arctic" to "आर्कटिक", "Pacific" to "प्रशांत",
+ "Lion" to "शेर", "Leopard" to "तेंदुआ", "Oxygen" to "ऑक्सीजन", "Nitrogen" to "नाइट्रोजन", "Carbon dioxide" to "कार्बन डाइऑक्साइड", "Hydrogen" to "हाइड्रोजन",
+ "5" to "5", "6" to "6", "7" to "7", "8" to "8", "Cheetah" to "चीता", "Horse" to "घोड़ा", "Deer" to "हिरण",
+ "M. K. Gandhi" to "एम. के. गांधी", "Rabindranath Tagore" to "रवीन्द्रनाथ टैगोर", "Subhas Bose" to "सुभाष बोस", "Sarojini Naidu" to "सरोजिनी नायडू",
+ "Lungs" to "फेफड़े", "Brain" to "मस्तिष्क", "Heart" to "हृदय", "Kidney" to "गुर्दा",
+ "Yuan" to "युआन", "Yen" to "येन", "Won" to "वॉन", "Rupee" to "रुपया",
+ "Asia" to "एशिया", "Africa" to "अफ्रीका", "Europe" to "यूरोप", "Australia" to "ऑस्ट्रेलिया",
+ "0°" to "0°", "10°" to "10°", "32°" to "32°", "100°" to "100°",
+ "Sirius" to "सीरियस", "The Sun" to "सूर्य", "Polaris" to "ध्रुव तारा", "Vega" to "वेगा",
+ "9" to "9", "10" to "10", "11" to "11", "12" to "12",
+ "Iron" to "लोहा", "Copper" to "तांबा", "Aluminium" to "एल्युमिनियम",
+ "Spanish" to "स्पेनिश", "Portuguese" to "पुर्तगाली", "French" to "फ्रेंच", "English" to "अंग्रेज़ी",
+ "Blue whale" to "नीली व्हेल", "Giraffe" to "जिराफ़", "Shark" to "शार्क",
+ "Barometer" to "बैरोमीटर", "Thermometer" to "थर्मामीटर", "Compass" to "कम्पास", "Ruler" to "स्केल",
+ "Mars looks reddish because of iron oxide on its surface." to "मंगल की सतह पर आयरन ऑक्साइड होने से यह लाल दिखाई देता है।"
+)
+internal fun gameText(value:String)=if(puzzleLanguage=="hi") hindiGameText[value] ?: value else value
 private val bg=Color(0xFF10111A); private val panel=Color(0xFF202236); private val violet=Color(0xFF9382FF); private val mint=Color(0xFF55D6BE)
 private data class Mode(val id:String,val name:String,val art:String,val desc:String)
 private val modes=listOf(Mode("rope","Arrow Escape","↗️ ➡️ ↘️","Tap clear arrows to shoot them off the board."),Mode("picture","Picture Quiz","🖼️ 🔎","Identify pictures in progressive levels."),Mode("number","Number Challenge","🔢 ⚡","Fresh generated maths questions each level."),Mode("memory","Memory Test","🧠 🃏","Match hidden pairs; every level reshuffles."),Mode("daily","Daily Brain Challenge","✨ 🧩","Crack a new number pattern every level."),Mode("gk","General Knowledge","🌍 🏆","Four options. Choose the one correct answer."))
@@ -103,8 +159,8 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var level by remember{mutableIntStateOf(1)};val seed=remember{System.currentTimeMillis()};val q=remember(level){PuzzleLogic.pictureQuestion(level,seed)};var msg by remember{mutableStateOf(tr("सही जवाब चुनें।","Choose the correct answer."))}
  Heading(tr("🖼️ चित्र प्रश्नोत्तरी • स्तर $level","🖼️ Picture Quiz • Level $level"),tr("तस्वीर पहचानकर अगले स्तर पर जाएँ।","Identify the picture to move to the next level."))
  Box(Modifier.fillMaxWidth().height(170.dp).background(panel,RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center){Text(q.emoji,fontSize=90.sp)}
- Text(q.prompt,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Bold)
- q.options.forEach{Choice(it){if(it==q.answer){win();level++;msg=tr("✅ सही जवाब! स्तर $level शुरू हुआ।","✅ Correct! Level $level started.")}else msg=tr("❌ फिर कोशिश करें।","❌ Try again.")}}
+ Text(gameText(q.prompt),color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Bold)
+ q.options.forEach{option->Choice(gameText(option)){if(option==q.answer){win();level++;msg=tr("✅ सही जवाब! स्तर $level शुरू हुआ।","✅ Correct! Level $level started.")}else msg=tr("❌ फिर कोशिश करें।","❌ Try again.")}}
  Msg(msg)
 }
 @Composable private fun NumberGame(win:()->Unit){
@@ -138,10 +194,10 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var msg by remember{mutableStateOf(tr("चार विकल्पों में से एक चुनें।","Select one of the four answers."))}
  LaunchedEffect(selected){if(selected!=null){delay(1100);level++;selected=null;msg=tr("स्तर $level शुरू हुआ। जवाब चुनें।","Level $level started. Choose your answer.")}}
  Heading(tr("🌍 सामान्य ज्ञान • स्तर $level","🌍 General Knowledge • Level $level"),tr("एक सवाल, चार विकल्प और एक सही जवाब।","One question, four options, one correct answer."))
- Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(18.dp)){Text(tr("सवाल $level","QUESTION $level"),color=mint,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(8.dp));Text(q.prompt,color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)}}
+ Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(18.dp)){Text(tr("सवाल $level","QUESTION $level"),color=mint,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(8.dp));Text(gameText(q.prompt),color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)}}
  q.options.forEach{option->
   val chosen=selected==option
-  Button(onClick={if(selected==null){selected=option;if(option==q.answer){win();msg=tr("✅ सही जवाब! ","✅ Correct! ")+q.explanation}else msg=tr("❌ गलत जवाब। सही उत्तर: ","❌ Incorrect. Correct answer: ")+q.answer}},modifier=Modifier.fillMaxWidth(),enabled=selected==null,colors=ButtonDefaults.buttonColors(containerColor=if(chosen)Color(0xFF35634F) else panel)){Text((if(chosen)"✓  " else "○  ")+option,color=Color.White)}
+  Button(onClick={if(selected==null){selected=option;if(option==q.answer){win();msg=tr("✅ सही जवाब! ","✅ Correct! ")+q.explanation}else msg=tr("❌ गलत जवाब। सही उत्तर: ","❌ Incorrect. Correct answer: ")+q.answer}},modifier=Modifier.fillMaxWidth(),enabled=selected==null,colors=ButtonDefaults.buttonColors(containerColor=if(chosen)Color(0xFF35634F) else panel)){Text((if(chosen)"✓  " else "○  ")+gameText(option),color=Color.White)}
  }
  Msg(msg)
 }
