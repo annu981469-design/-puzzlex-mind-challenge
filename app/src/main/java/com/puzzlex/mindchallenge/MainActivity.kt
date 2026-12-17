@@ -51,7 +51,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  item{Text("PuzzleX",fontSize=32.sp,fontWeight=FontWeight.Black,color=Color.White);Text("PLAY. THINK. CONQUER.",color=violet,letterSpacing=2.sp);Spacer(Modifier.height(4.dp));Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Stat(tr("खेले गए गेम","GAMES PLAYED"),played.toString(),Modifier.weight(1f));Stat(tr("जीत","WINS"),wins.toString(),Modifier.weight(1f))}}
  if(tab==0){
  item{Text(tr("अपनी चुनौती चुनें","Choose your challenge"),fontSize=22.sp,fontWeight=FontWeight.Bold,color=Color.White)}
- items(modes){m->Card(Modifier.fillMaxWidth().clickable{launchGame(m)},colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(20.dp)){Column(Modifier.padding(14.dp)){Box(Modifier.fillMaxWidth().height(124.dp).background(when(m.id){"rope"->Color(0xFF243C5A);"picture"->Color(0xFF55375E);"number"->Color(0xFF31534F);"memory"->Color(0xFF4C3C66);"daily"->Color(0xFF59482D);else->Color(0xFF284D67)},RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){if(m.id=="rope") ArrowHomeArt() else Text(m.art,fontSize=50.sp)};Spacer(Modifier.height(10.dp));Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(if(puzzleLanguage=="hi") when(m.id){"rope"->"एरो एस्केप";"picture"->"चित्र प्रश्नोत्तरी";"number"->"संख्या चुनौती";"memory"->"याददाश्त टेस्ट";"daily"->"दैनिक दिमागी चुनौती";else->"सामान्य ज्ञान"} else m.name,color=Color.White,fontWeight=FontWeight.Bold,fontSize=18.sp);Text(if(puzzleLanguage=="hi") when(m.id){"rope"->"साफ़ रास्ते वाले तीरों को बोर्ड से बाहर निकालें।";"picture"->"तस्वीर पहचानें और अगले स्तर पर जाएँ।";"number"->"हर स्तर पर नए गणित के सवाल।";"memory"->"छिपे हुए जोड़े मिलाएँ।";"daily"->"हर दिन नई दिमागी पहेली।";else->"चार विकल्पों में सही जवाब चुनें।"} else m.desc,color=Color(0xFFBDBAD4),fontSize=12.sp)};Button(onClick={launchGame(m)}){Text(tr("खेलें","PLAY"))}};Text(tr("कैसे खेलें: ","How to play: ")+m.desc,color=Color.Gray,fontSize=11.sp)}}}
+ items(modes){m->Card(Modifier.fillMaxWidth().clickable{launchGame(m)},colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(20.dp)){Column(Modifier.padding(14.dp)){Box(Modifier.fillMaxWidth().height(124.dp).background(when(m.id){"rope"->Color(0xFF243C5A);"picture"->Color(0xFF55375E);"number"->Color(0xFF31534F);"memory"->Color(0xFF4C3C66);"daily"->Color(0xFF59482D);else->Color(0xFF284D67)},RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){if(m.id=="rope") ArrowHomeArt() else Text(m.art,fontSize=50.sp)};Spacer(Modifier.height(10.dp));Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(if(puzzleLanguage=="hi") when(m.id){"rope"->"एरो एस्केप";"picture"->"चित्र प्रश्नोत्तरी";"number"->"संख्या चुनौती";"memory"->"याददाश्त टेस्ट";"daily"->"दैनिक दिमागी चुनौती";else->"सामान्य ज्ञान"} else m.name,color=Color.White,fontWeight=FontWeight.Bold,fontSize=18.sp);Text(if(puzzleLanguage=="hi") when(m.id){"rope"->"साफ़ रास्ते वाले तीरों को बोर्ड से बाहर निकालें।";"picture"->"तस्वीर पहचानें और अगले स्तर पर जाएँ।";"number"->"हर स्तर पर नए गणित के सवाल।";"memory"->"छिपे हुए जोड़े मिलाएँ।";"daily"->"हर दिन नई दिमागी पहेली।";else->"चार विकल्पों में सही जवाब चुनें।"} else m.desc,color=Color(0xFFBDBAD4),fontSize=12.sp)};Button(onClick={launchGame(m)}){Text(tr("खेलें","PLAY"))}};Text(tr("कैसे खेलें: ","How to play: ")+(if(puzzleLanguage=="hi") when(m.id){"rope"->"खुले रास्ते वाले तीर बाहर निकालें।";"picture"->"तस्वीर पहचानें।";"number"->"गणित के सवाल हल करें।";"memory"->"जोड़े मिलाएँ।";"daily"->"संख्या पैटर्न हल करें।";else->"सही जवाब चुनें।"} else m.desc),color=Color.Gray,fontSize=11.sp)}}}
  item{Text(tr("अपने पसंदीदा गेम खेलें और नए स्तर पार करें।","Play your favorite games and conquer new levels."),color=Color.Gray,fontSize=11.sp)}
  }else if(tab==1){
  item{Text(tr("🏆 साप्ताहिक रैंकिंग","🏆 Weekly leaderboard"),color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold)}
@@ -93,40 +93,40 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
 }
 @Composable private fun Stat(label:String,value:String,modifier:Modifier){Card(modifier,colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(16.dp)){Column(Modifier.padding(14.dp)){Text(label,color=Color.LightGray,fontSize=10.sp);Text(value,color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)}}}
 @Composable private fun PanelInfo(title:String,body:String){Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(18.dp)){Text(title,color=Color.White,fontWeight=FontWeight.Bold,fontSize=17.sp);Spacer(Modifier.height(8.dp));Text(body,color=Color(0xFFBDBAD4),fontSize=13.sp)}}}
-@Composable private fun GamePage(id:String,back:()->Unit,win:()->Unit){var awarded by remember(id){mutableStateOf(false)};val safeWin={if(!awarded){awarded=true;win()}};Column(Modifier.fillMaxSize().background(bg).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){Text("‹  ALL GAMES",color=mint,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{back()}.padding(vertical=5.dp));when(id){"rope"->RopeGame(safeWin);"picture"->PictureGame(safeWin);"number"->NumberGame(safeWin);"memory"->MemoryGame(safeWin);"gk"->GeneralKnowledgeGame(safeWin);else->DailyGame(safeWin)}}}
+@Composable private fun GamePage(id:String,back:()->Unit,win:()->Unit){var awarded by remember(id){mutableStateOf(false)};val safeWin={if(!awarded){awarded=true;win()}};Column(Modifier.fillMaxSize().background(bg).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){Text(tr("‹  सभी गेम","‹  ALL GAMES"),color=mint,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{back()}.padding(vertical=5.dp));when(id){"rope"->RopeGame(safeWin);"picture"->PictureGame(safeWin);"number"->NumberGame(safeWin);"memory"->MemoryGame(safeWin);"gk"->GeneralKnowledgeGame(safeWin);else->DailyGame(safeWin)}}}
 @Composable private fun Heading(title:String,desc:String){Text(title,color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text(desc,color=Color.LightGray,fontSize=13.sp)}
 @Composable private fun Msg(s:String){Text(s,color=mint,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(vertical=5.dp))}
 @Composable private fun Choice(s:String,on:()->Unit){Button(onClick=on,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=panel)){Text(s,color=Color.White)}}
 @Composable private fun RopeGame(win:()->Unit) { ArrowPuzzleGame(win) }
 @Composable private fun PictureGame(win:()->Unit){
- var level by remember{mutableIntStateOf(1)};val seed=remember{System.currentTimeMillis()};val q=remember(level){PuzzleLogic.pictureQuestion(level,seed)};var msg by remember{mutableStateOf("Choose the correct answer.")}
- Heading("🖼️ Picture Quiz • Level $level","Identify the picture to move to the next level.")
+ var level by remember{mutableIntStateOf(1)};val seed=remember{System.currentTimeMillis()};val q=remember(level){PuzzleLogic.pictureQuestion(level,seed)};var msg by remember{mutableStateOf(tr("सही जवाब चुनें।","Choose the correct answer."))}
+ Heading(tr("🖼️ चित्र प्रश्नोत्तरी • स्तर $level","🖼️ Picture Quiz • Level $level"),tr("तस्वीर पहचानकर अगले स्तर पर जाएँ।","Identify the picture to move to the next level."))
  Box(Modifier.fillMaxWidth().height(170.dp).background(panel,RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center){Text(q.emoji,fontSize=90.sp)}
  Text(q.prompt,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Bold)
- q.options.forEach{Choice(it){if(it==q.answer){win();level++;msg="✅ Correct! Level $level started."}else msg="❌ Try again."}}
+ q.options.forEach{Choice(it){if(it==q.answer){win();level++;msg=tr("✅ सही जवाब! स्तर $level शुरू हुआ।","✅ Correct! Level $level started.")}else msg=tr("❌ फिर कोशिश करें।","❌ Try again.")}}
  Msg(msg)
 }
 @Composable private fun NumberGame(win:()->Unit){
  var level by remember{mutableIntStateOf(1)};val seed=remember{System.currentTimeMillis()};val q=remember(level){PuzzleLogic.numberQuestion(level,seed)};var msg by remember{mutableStateOf("Choose the correct answer.")}
- Heading("🔢 Number Challenge • Level $level","A fresh generated maths question every round.")
+ Heading(tr("🔢 संख्या चुनौती • स्तर $level","🔢 Number Challenge • Level $level"),tr("हर राउंड में नया गणित का सवाल।","A fresh generated maths question every round."))
  Box(Modifier.fillMaxWidth().height(125.dp).background(panel,RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center){Text(q.prompt,color=Color.White,fontSize=30.sp,fontWeight=FontWeight.Bold)}
- q.options.forEach{Choice(it.toString()){if(it==q.answer){level++;msg="✅ Level complete! Level $level is ready."}else msg="❌ Incorrect. Try again."}}
+ q.options.forEach{Choice(it.toString()){if(it==q.answer){level++;msg=tr("✅ स्तर पूरा! स्तर $level तैयार है।","✅ Level complete! Level $level is ready.")}else msg=tr("❌ गलत जवाब। फिर कोशिश करें।","❌ Incorrect. Try again.")}}
  Msg(msg)
 }
 @Composable private fun MemoryGame(win:()->Unit){
  var level by remember{mutableIntStateOf(1)};val symbols=listOf("🍋","🚀","🐼","⭐","🎈","🍀","🎸","🐬")
- var deck by remember(level){mutableStateOf((symbols.take(4)+symbols.take(4)).shuffled())};var open by remember{mutableStateOf(setOf<Int>())};var matched by remember{mutableStateOf(setOf<Int>())};var msg by remember{mutableStateOf("Flip two cards and find matching pairs.")}
- LaunchedEffect(open,level){if(open.size==2){val p=open.toList();if(deck[p[0]]!=deck[p[1]]){msg="No match. Remember their places.";delay(750);open=emptySet()}else{matched=matched+p;open=emptySet();if(matched.size==8){win();level++;matched=emptySet();msg="🎉 Level complete! Level $level started."}}}}
- Heading("🧠 Memory Test • Level $level","Match all four pairs. Every level reshuffles.")
+ var deck by remember(level){mutableStateOf((symbols.take(4)+symbols.take(4)).shuffled())};var open by remember{mutableStateOf(setOf<Int>())};var matched by remember{mutableStateOf(setOf<Int>())};var msg by remember{mutableStateOf(tr("दो कार्ड पलटें और एक जैसे जोड़े खोजें।","Flip two cards and find matching pairs."))}
+ LaunchedEffect(open,level){if(open.size==2){val p=open.toList();if(deck[p[0]]!=deck[p[1]]){msg=tr("जोड़ा नहीं मिला। उनकी जगह याद रखें।","No match. Remember their places.");delay(750);open=emptySet()}else{matched=matched+p;open=emptySet();if(matched.size==8){win();level++;matched=emptySet();msg=tr("🎉 स्तर पूरा! स्तर $level शुरू हुआ।","🎉 Level complete! Level $level started.")}}}}
+ Heading(tr("🧠 याददाश्त टेस्ट • स्तर $level","🧠 Memory Test • Level $level"),tr("चारों जोड़े मिलाएँ। हर स्तर पर कार्ड बदलेंगे।","Match all four pairs. Every level reshuffles."))
  repeat(2){r->Row(horizontalArrangement=Arrangement.spacedBy(7.dp)){repeat(4){c->val idx=r*4+c;val show=idx in open||idx in matched;Card(Modifier.weight(1f).height(76.dp).clickable(enabled=!show&&open.size<2){open=open+idx},colors=CardDefaults.cardColors(containerColor=if(show)Color(0xFF343653) else violet),shape=RoundedCornerShape(12.dp)){Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(if(show)deck[idx] else "?",fontSize=26.sp)}}}}}
- Text("Pairs found: ${matched.size/2}/4",color=mint);Msg(msg)
- Choice("Restart level"){open=emptySet();matched=emptySet();deck=(symbols.take(4)+symbols.take(4)).shuffled();msg="Level reset."}
+ Text(tr("मिले हुए जोड़े: ${matched.size/2}/4","Pairs found: ${matched.size/2}/4"),color=mint);Msg(msg)
+ Choice(tr("स्तर फिर शुरू करें","Restart level")){open=emptySet();matched=emptySet();deck=(symbols.take(4)+symbols.take(4)).shuffled();msg=tr("स्तर फिर शुरू हुआ।","Level reset.")}
 }
 @Composable private fun DailyGame(win:()->Unit){
- var level by remember{mutableIntStateOf(1)};val seed=remember{System.currentTimeMillis()};val q=remember(level){PuzzleLogic.dailyQuestion(level,seed)};var msg by remember{mutableStateOf("Find the missing number.")}
- Heading("✨ Daily Brain • Level $level","A new number sequence each round.")
+ var level by remember{mutableIntStateOf(1)};val seed=remember{System.currentTimeMillis()};val q=remember(level){PuzzleLogic.dailyQuestion(level,seed)};var msg by remember{mutableStateOf(tr("खाली जगह की संख्या खोजें।","Find the missing number."))}
+ Heading(tr("✨ दैनिक दिमागी चुनौती • स्तर $level","✨ Daily Brain • Level $level"),tr("हर राउंड में नई संख्या श्रृंखला।","A new number sequence each round."))
  Box(Modifier.fillMaxWidth().height(125.dp).background(panel,RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center){Text(q.prompt,color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)}
- q.options.forEach{Choice(it.toString()){if(it==q.answer){level++;msg="✅ Level complete! Level $level started."}else msg="❌ Look at the gap between numbers."}}
+ q.options.forEach{Choice(it.toString()){if(it==q.answer){level++;msg="✅ Level complete! Level $level started."}else msg=tr("❌ संख्याओं के बीच का अंतर देखें।","❌ Look at the gap between numbers.")}}
  Msg(msg)
 }
 @Composable private fun GeneralKnowledgeGame(win:()->Unit){
@@ -134,13 +134,13 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  val seed=remember{System.currentTimeMillis()}
  val q=remember(level){PuzzleLogic.generalQuestion(level,seed)}
  var selected by remember(level){mutableStateOf<String?>(null)}
- var msg by remember{mutableStateOf("Select one of the four answers.")}
- LaunchedEffect(selected){if(selected!=null){delay(1100);level++;selected=null;msg="Level $level started. Choose your answer."}}
- Heading("🌍 General Knowledge • Level $level","One question, four options, one correct answer.")
- Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(18.dp)){Text("QUESTION $level",color=mint,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(8.dp));Text(q.prompt,color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)}}
+ var msg by remember{mutableStateOf(tr("चार विकल्पों में से एक चुनें।","Select one of the four answers."))}
+ LaunchedEffect(selected){if(selected!=null){delay(1100);level++;selected=null;msg=tr("स्तर $level शुरू हुआ। जवाब चुनें।","Level $level started. Choose your answer.")}}
+ Heading(tr("🌍 सामान्य ज्ञान • स्तर $level","🌍 General Knowledge • Level $level"),tr("एक सवाल, चार विकल्प और एक सही जवाब।","One question, four options, one correct answer."))
+ Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(18.dp)){Text(tr("सवाल $level","QUESTION $level"),color=mint,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(8.dp));Text(q.prompt,color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)}}
  q.options.forEach{option->
   val chosen=selected==option
-  Button(onClick={if(selected==null){selected=option;if(option==q.answer){win();msg="✅ Correct! "+q.explanation}else msg="❌ Incorrect. Correct answer: "+q.answer}},modifier=Modifier.fillMaxWidth(),enabled=selected==null,colors=ButtonDefaults.buttonColors(containerColor=if(chosen)Color(0xFF35634F) else panel)){Text((if(chosen)"✓  " else "○  ")+option,color=Color.White)}
+  Button(onClick={if(selected==null){selected=option;if(option==q.answer){win();msg=tr("✅ सही जवाब! ","✅ Correct! ")+q.explanation}else msg=tr("❌ गलत जवाब। सही उत्तर: ","❌ Incorrect. Correct answer: ")+q.answer}},modifier=Modifier.fillMaxWidth(),enabled=selected==null,colors=ButtonDefaults.buttonColors(containerColor=if(chosen)Color(0xFF35634F) else panel)){Text((if(chosen)"✓  " else "○  ")+option,color=Color.White)}
  }
  Msg(msg)
 }
