@@ -119,25 +119,8 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  item{Text("भाषा / Language",color=Color.White,fontWeight=FontWeight.Bold)}
  item{Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Button(onClick={language="hi"},colors=ButtonDefaults.buttonColors(containerColor=if(language=="hi")violet else panel)){Text("हिंदी")};Button(onClick={language="en"},colors=ButtonDefaults.buttonColors(containerColor=if(language=="en")violet else panel)){Text("English")}}}
  
- item{OutlinedTextField(value=nameInput,onValueChange={nameInput=cleanUsername(it)},label={Text(tr("अपना यूज़रनेम चुनें","Choose a username"))},singleLine=true,modifier=Modifier.fillMaxWidth(),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Color.White,unfocusedTextColor=Color.White))}
- item{Button(onClick={
- val requested=cleanUsername(nameInput)
- if(requested.length>=3){
- username=requested
- nameInput=requested
- prefs.edit().putString("username",requested).apply()
- cloudMessage="Local username saved."
- if(status.contains("connected")) scope.launch{
- try{
- val result=JSONObject(AppwriteSessionManager.callApi("/profile/register","POST",JSONObject().put("username",requested).toString()))
- cloudMessage=if(result.optBoolean("ok")) "Cloud username saved." else "Cloud sync unavailable."
- }catch(e:Exception){cloudMessage="Cloud sync unavailable. Local name is saved."}
- }
- }
- },modifier=Modifier.fillMaxWidth(),enabled=nameInput.trim().length>=3){Text(tr("यूज़रनेम सेव करें","Save username"))}}
- item{Text(if(username.isBlank())tr("अभी यूज़रनेम सेव नहीं है","No username saved") else tr("खिलाड़ी: $username","Player: $username"),color=mint,fontWeight=FontWeight.Bold)}
- item{Text(when{cloudMessage=="Cloud username saved."->tr("यूज़रनेम सेव और सिंक हो गया।","Username saved and synced.");cloudMessage.startsWith("Local username saved")||cloudMessage.startsWith("Cloud sync unavailable")->tr("नाम इस फोन में सेव है। क्लाउड सिंक उपलब्ध नहीं भी हो सकता है।","Name saved on this phone. Cloud sync may be unavailable.");else->tr("यहाँ अपना यूज़रनेम सेव करें।","Save your username here.")},color=Color(0xFFBDBAD4),fontSize=12.sp)}
- 
+ item{PuzzleAccountPages()}
+
  }
  }
  }}
@@ -214,4 +197,38 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
   Button(onClick={if(selected==null){selected=option;if(option==q.answer){win();msg=tr("✅ सही जवाब! ","✅ Correct! ")+gameText(q.explanation)}else msg=tr("❌ गलत जवाब। सही उत्तर: ","❌ Incorrect. Correct answer: ")+gameText(q.answer)}},modifier=Modifier.fillMaxWidth(),enabled=selected==null,colors=ButtonDefaults.buttonColors(containerColor=if(chosen)Color(0xFF35634F) else panel)){Text((if(chosen)"✓  " else "○  ")+gameText(option),color=Color.White)}
  }
  Msg(msg)
+}
+
+
+@Composable
+private fun PuzzleAccountPages() {
+    var register by remember { mutableStateOf(false) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var notice by remember { mutableStateOf("") }
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(if (register) "Registration" else "Login", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(if (register) "Create your PuzzleX account" else "Welcome back to PuzzleX", color = mint)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { register = false; password = ""; confirm = ""; notice = "" }) { Text("Login") }
+                Button(onClick = { register = true; password = ""; confirm = ""; notice = "" }) { Text("Register") }
+            }
+            OutlinedTextField(value = email, onValueChange = { email = it; notice = "" }, label = { Text("Email") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = password, onValueChange = { password = it; notice = "" }, label = { Text("Password") }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+            if (register) {
+                OutlinedTextField(value = confirm, onValueChange = { confirm = it; notice = "" }, label = { Text("Confirm password") }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+            }
+            Button(onClick = {
+                notice = when {
+                    !email.contains("@") -> "Enter a valid email."
+                    password.isBlank() -> "Enter a password."
+                    register && password != confirm -> "Passwords do not match."
+                    else -> "Account service is not connected to this screen yet."
+                }
+            }, modifier = Modifier.fillMaxWidth()) { Text(if (register) "Create account" else "Login") }
+            if (notice.isNotEmpty()) Text(notice, color = Color.White)
+        }
+    }
 }
