@@ -42,7 +42,28 @@ export default async ({ req, res, log, error }) => {
       if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) return json(res, { ok: false, error: "USERNAME_FORMAT", message: "Use 3-24 letters, numbers or underscore." }, 400);
       const normalized = username.toLowerCase();
       const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: TABLES.players, queries: [Query.equal("auth_user_id", userId), Query.limit(1)] });
-      if (existing.rows.length) return json(res, { ok: false, error: "PROFILE_EXISTS", player: existing.rows[0] }, 409);
+      if (existing.rows.length) {
+        const current = existing.rows[0];
+        const oldNormalized = String(current.username_normalized || "").toLowerCase();
+        if (oldNormalized !== normalized) {
+          try {
+            const reservation = await db.createRow({ databaseId: DATABASE_ID, tableId: TABLES.usernames, rowId: normalized, data: { username_normalized: normalized, player_id: current.$id, created_at: new Date().toISOString() } });
+          } catch (reserveError) {
+            if (reserveError?.code === 409) {
+              const owner = await db.getRow({ databaseId: DATABASE_ID, tableId: TABLES.usernames, rowId: normalized }).catch(() => null);
+              if (!owner || owner.player_id !== current.$id) return json(res, { ok: false, error: "USERNAME_TAKEN", message: "That username is already taken." }, 409);
+            } else throw reserveError;
+          }
+        } else {
+          await db.getRow({ databaseId: DATABASE_ID, tableId: TABLES.usernames, rowId: normalized }).catch(async () => db.createRow({ databaseId: DATABASE_ID, tableId: TABLES.usernames, rowId: normalized, data: { username_normalized: normalized, player_id: current.$id, created_at: new Date().toISOString() } }));
+        }
+        const player = await db.updateRow({ databaseId: DATABASE_ID, tableId: TABLES.players, rowId: current.$id, data: { username, username_normalized: normalized, display_name: username } });
+        if (oldNormalized && oldNormalized !== normalized) {
+          const oldReservation = await db.getRow({ databaseId: DATABASE_ID, tableId: TABLES.usernames, rowId: oldNormalized }).catch(() => null);
+          if (oldReservation?.player_id === current.$id) await db.deleteRow({ databaseId: DATABASE_ID, tableId: TABLES.usernames, rowId: oldNormalized }).catch(() => {});
+        }
+        return json(res, { ok: true, alreadyRegistered: true, player }, 200);
+      }
       const playerId = ID.unique();
       const now = new Date().toISOString();
       await db.createRow({ databaseId: DATABASE_ID, tableId: TABLES.usernames, rowId: normalized, data: { username_normalized: normalized, player_id: playerId, created_at: now } });
