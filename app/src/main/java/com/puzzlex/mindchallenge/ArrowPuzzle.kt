@@ -103,7 +103,7 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
     var lives by remember(level){mutableIntStateOf(3)}
     var escaped by remember(level){mutableIntStateOf(0)}
     var hintId by remember{mutableIntStateOf(-1)}
-    var message by remember{mutableStateOf("पहले खुले रास्ते वाला तीर चुनें।")}
+    var message by remember{mutableStateOf(tr("पहले खुले रास्ते वाला तीर चुनें।","Tap an arrow with a clear exit first."))}
     var movingId by remember{mutableIntStateOf(-1)}
     var moveProgress by remember{mutableFloatStateOf(0f)}
     LaunchedEffect(movingId){
@@ -120,16 +120,16 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
             if(arrows.isEmpty()){
                 win()
                 level++
-                message="शानदार! अगला लेवल शुरू हो गया।"
-            }else message="तीर बाहर निकल गया। अगला रास्ता खोजें।"
+                message=tr("शानदार! अगला लेवल शुरू हो गया।","Great! The next level has started." )
+            }else message=tr("तीर बाहर निकल गया। अगला रास्ता खोजें।","Arrow cleared. Find the next path.")
         }
     }
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        Text("➤ Arrow Escape  •  Level $level",color=Color.White,fontSize=23.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.ExtraBold)
-        Text("कम से कम 30 तीर • हर अगले लेवल में 2–3 तीर और",color=Color.LightGray,fontSize=13.sp)
+        Text(tr("➤ एरो एस्केप • स्तर $level","➤ Arrow Escape • Level $level"),color=Color.White,fontSize=23.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.ExtraBold)
+        Text(tr("कम से कम 30 तीर • हर अगले स्तर में 2–3 तीर और","At least 30 arrows • +2–3 arrows each level"),color=Color.LightGray,fontSize=13.sp)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
-            Column { Text("❤️  ".repeat(lives.coerceAtLeast(0)).ifEmpty{"लाइफ खत्म"},color=Color(0xFFFF7185));Text("लाइफ",color=Color.LightGray,fontSize=10.sp) }
-            Column(horizontalAlignment=Alignment.End){Text("${escaped}/${escaped+arrows.size} बाहर",color=Color(0xFF286B60),fontWeight=androidx.compose.ui.text.font.FontWeight.Bold);Text("प्रोग्रेस",color=Color.Gray,fontSize=10.sp)}
+            Column { Text("❤️  ".repeat(lives.coerceAtLeast(0)).ifEmpty{tr("लाइफ खत्म","No lives")},color=Color(0xFFFF7185));Text(tr("लाइफ","Lives"),color=Color.LightGray,fontSize=10.sp) }
+            Column(horizontalAlignment=Alignment.End){Text(tr("${escaped}/${escaped+arrows.size} बाहर","${escaped}/${escaped+arrows.size} cleared"),color=Color(0xFF286B60),fontWeight=androidx.compose.ui.text.font.FontWeight.Bold);Text(tr("प्रगति","Progress"),color=Color.Gray,fontSize=10.sp)}
         }
         LinearProgressIndicator(progress={if(escaped+arrows.size==0)1f else escaped.toFloat()/(escaped+arrows.size)},modifier=Modifier.fillMaxWidth(),color=Color(0xFF258C78),trackColor=Color(0xFFE1E8E4))
         Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp).background(Color(0xFFF4F1E8),RoundedCornerShape(18.dp)).pointerInput(arrows,movingId){
@@ -140,11 +140,11 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
                         .filter{it.second<cell*.43f}.minByOrNull{it.second}?.first
                     if(chosen!=null){
                         if(ArrowPuzzleLogic.canExit(chosen,arrows)){
-                            movingId=chosen.id;message="खुला रास्ता! तीर बाहर जा रहा है…"
+                            movingId=chosen.id;message=tr("खुला रास्ता! तीर बाहर जा रहा है…","Clear path! Arrow is exiting…")
                         }else{
                             lives--
                             hintId=-1
-                            message=if(lives<=0){"तीन लाइफ खत्म। लेवल फिर से शुरू करें।"}else{"रास्ता बंद है! एक लाइफ कम हुई।"}
+                            message=if(lives<=0)tr("तीन लाइफ खत्म। स्तर फिर शुरू करें।","No lives left. Restart the level.") else tr("रास्ता बंद है! एक लाइफ कम हुई।","Path blocked! You lost one life.")
                         }
                     }
                 }
@@ -206,10 +206,10 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
             Button(onClick={
                 val safe=arrows.firstOrNull{ArrowPuzzleLogic.canExit(it,arrows)}
                 hintId=safe?.id ?: -1
-                message=if(safe!=null)"हिंट: नारंगी तीर अभी बाहर निकल सकता है।" else "अभी कोई खुला रास्ता नहीं मिला।"
-            },modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF286F83))){Text("💡 Hint")}
-            OutlinedButton(onClick={arrows=ArrowPuzzleLogic.generate(level);lives=3;escaped=0;hintId=-1;movingId=-1;message="लेवल फिर से शुरू हुआ।"},modifier=Modifier.weight(1f)){Text("↻ Restart")}
+                message=if(safe!=null)tr("हिंट: नारंगी तीर अभी बाहर निकल सकता है।","Hint: The orange arrow can exit now.") else tr("अभी कोई खुला रास्ता नहीं मिला।","No clear exit found yet.")
+            },modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF286F83))){Text(tr("💡 संकेत","💡 Hint"))}
+            OutlinedButton(onClick={arrows=ArrowPuzzleLogic.generate(level);lives=3;escaped=0;hintId=-1;movingId=-1;message=tr("स्तर फिर से शुरू हुआ।","Level restarted.")},modifier=Modifier.weight(1f)){Text(tr("↻ फिर शुरू करें","↻ Restart"))}
         }
-        if(lives<=0) Button(onClick={arrows=ArrowPuzzleLogic.generate(level);lives=3;escaped=0;hintId=-1;message="फिर कोशिश करें!"},modifier=Modifier.fillMaxWidth()){Text("Try level again")}
+        if(lives<=0) Button(onClick={arrows=ArrowPuzzleLogic.generate(level);lives=3;escaped=0;hintId=-1;message=tr("फिर कोशिश करें!","Try again!")},modifier=Modifier.fillMaxWidth()){Text(tr("स्तर फिर खेलें","Try level again"))}
     }
 }
