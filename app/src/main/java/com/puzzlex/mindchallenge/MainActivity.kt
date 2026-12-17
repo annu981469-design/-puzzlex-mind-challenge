@@ -28,8 +28,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-private var puzzleLanguage by mutableStateOf("hi")
-private fun tr(hi:String,en:String)=if(puzzleLanguage=="hi") hi else en
+internal var puzzleLanguage by mutableStateOf("hi")
+internal fun tr(hi:String,en:String)=if(puzzleLanguage=="hi") hi else en
 private val bg=Color(0xFF10111A); private val panel=Color(0xFF202236); private val violet=Color(0xFF9382FF); private val mint=Color(0xFF55D6BE)
 private data class Mode(val id:String,val name:String,val art:String,val desc:String)
 private val modes=listOf(Mode("rope","Arrow Escape","↗️ ➡️ ↘️","Tap clear arrows to shoot them off the board."),Mode("picture","Picture Quiz","🖼️ 🔎","Identify pictures in progressive levels."),Mode("number","Number Challenge","🔢 ⚡","Fresh generated maths questions each level."),Mode("memory","Memory Test","🧠 🃏","Match hidden pairs; every level reshuffles."),Mode("daily","Daily Brain Challenge","✨ 🧩","Crack a new number pattern every level."),Mode("gk","General Knowledge","🌍 🏆","Four options. Choose the one correct answer."))
@@ -65,7 +65,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  item{OutlinedTextField(value=nameInput,onValueChange={nameInput=it.filter{ch->ch.isLetterOrDigit()||ch.code==95}.take(24)},label={Text(tr("अपना यूज़रनेम चुनें","Choose a username"))},singleLine=true,modifier=Modifier.fillMaxWidth(),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Color.White,unfocusedTextColor=Color.White))}
  item{Button(onClick={scope.launch{try{val result=JSONObject(AppwriteSessionManager.callApi("/profile/register","POST",JSONObject().put("username",nameInput.trim()).toString()));if(result.optBoolean("ok")){username=result.getJSONObject("player").optString("username",nameInput.trim());cloudMessage="Username successfully saved."}else cloudMessage=result.optString("message","Could not reserve username.")}catch(e:Exception){cloudMessage="Username could not be saved. Please try again."}}},modifier=Modifier.fillMaxWidth(),enabled=nameInput.trim().length>=3 && status.contains("connected")){Text(tr("यूज़रनेम सेव करें","Save username"))}}
  item{Text(if(username.isBlank())tr("अभी यूज़रनेम सेव नहीं है","No username saved") else tr("खिलाड़ी: $username","Player: $username"),color=mint,fontWeight=FontWeight.Bold)}
- item{Text(if(cloudMessage.contains("successfully")) tr("यूज़रनेम सफलतापूर्वक सेव हो गया।","Username saved successfully.") else tr("यूज़रनेम सेव नहीं हो सका। दोबारा कोशिश करें।","Username could not be saved. Please try again."),color=Color(0xFFBDBAD4),fontSize=12.sp)}
+ item{Text(when{cloudMessage.contains("successfully")->tr("यूज़रनेम सफलतापूर्वक सेव हो गया।","Username saved successfully.");cloudMessage.contains("Profile loaded")||cloudMessage.contains("Choose")->tr("अपना यूज़रनेम यहाँ सेव कर सकते हैं।","You can save your username here.");else->tr("यूज़रनेम सेव नहीं हो सका। दोबारा कोशिश करें।","Username could not be saved. Please try again.")},color=Color(0xFFBDBAD4),fontSize=12.sp)}
  
  }
  }
