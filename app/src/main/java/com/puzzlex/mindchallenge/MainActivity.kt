@@ -183,7 +183,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var level by remember{mutableIntStateOf(1)};val seed=remember{System.currentTimeMillis()};val q=remember(level){PuzzleLogic.dailyQuestion(level,seed)};var msg by remember{mutableStateOf(tr("खाली जगह की संख्या खोजें।","Find the missing number."))}
  Heading(tr("✨ दैनिक दिमागी चुनौती • स्तर $level","✨ Daily Brain • Level $level"),tr("हर राउंड में नई संख्या श्रृंखला।","A new number sequence each round."))
  Box(Modifier.fillMaxWidth().height(125.dp).background(panel,RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center){Text(q.prompt,color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)}
- q.options.forEach{Choice(it.toString()){if(it==q.answer){level++;msg="✅ Level complete! Level $level started."}else msg=tr("❌ संख्याओं के बीच का अंतर देखें।","❌ Look at the gap between numbers.")}}
+ q.options.forEach{Choice(it.toString()){if(it==q.answer){level++;msg=tr("✅ स्तर पूरा! स्तर $level शुरू हुआ।","✅ Level complete! Level $level started.")}else msg=tr("❌ संख्याओं के बीच का अंतर देखें।","❌ Look at the gap between numbers.")}}
  Msg(msg)
 }
 @Composable private fun GeneralKnowledgeGame(win:()->Unit){
@@ -197,7 +197,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(18.dp)){Text(tr("सवाल $level","QUESTION $level"),color=mint,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(8.dp));Text(gameText(q.prompt),color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)}}
  q.options.forEach{option->
   val chosen=selected==option
-  Button(onClick={if(selected==null){selected=option;if(option==q.answer){win();msg=tr("✅ सही जवाब! ","✅ Correct! ")+q.explanation}else msg=tr("❌ गलत जवाब। सही उत्तर: ","❌ Incorrect. Correct answer: ")+q.answer}},modifier=Modifier.fillMaxWidth(),enabled=selected==null,colors=ButtonDefaults.buttonColors(containerColor=if(chosen)Color(0xFF35634F) else panel)){Text((if(chosen)"✓  " else "○  ")+gameText(option),color=Color.White)}
+  Button(onClick={if(selected==null){selected=option;if(option==q.answer){win();msg=tr("✅ सही जवाब! ","✅ Correct! ")+gameText(q.explanation)}else msg=tr("❌ गलत जवाब। सही उत्तर: ","❌ Incorrect. Correct answer: ")+gameText(q.answer)}},modifier=Modifier.fillMaxWidth(),enabled=selected==null,colors=ButtonDefaults.buttonColors(containerColor=if(chosen)Color(0xFF35634F) else panel)){Text((if(chosen)"✓  " else "○  ")+gameText(option),color=Color.White)}
  }
  Msg(msg)
 }
