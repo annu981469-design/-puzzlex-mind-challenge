@@ -104,6 +104,10 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
     var escaped by remember(level){mutableIntStateOf(0)}
     var hintId by remember{mutableIntStateOf(-1)}
     var message by remember{mutableStateOf(tr("पहले खुले रास्ते वाला तीर चुनें।","Tap an arrow with a clear exit first."))}
+    var hintPulse by remember{mutableFloatStateOf(1f)}
+    LaunchedEffect(hintId){
+        if(hintId>=0){ while(true){ for(i in 0..40){hintPulse=(kotlin.math.sin(i*Math.PI/20).toFloat()+1f)/2f;delay(25)} } }
+    }
     var movingId by remember{mutableIntStateOf(-1)}
     var moveProgress by remember{mutableFloatStateOf(0f)}
     LaunchedEffect(movingId){
@@ -192,7 +196,9 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
                     )+shift
                 }
                 val path=Path().apply{moveTo(pts.first().x,pts.first().y);pts.drop(1).forEach{lineTo(it.x,it.y)}}
-                val tint=if(piece.id==hintId) Color(0xFFFFA52F) else arrowColors[piece.id%arrowColors.size]
+                val highlighted=piece.id==hintId
+                val tint=if(highlighted) Color(0xFFFF8A00) else arrowColors[piece.id%arrowColors.size]
+                if(highlighted) drawPath(path,Color(0xFFFFB52E).copy(alpha=0.20f+0.22f*hintPulse),style=Stroke(width=cell*(0.58f+0.20f*hintPulse),cap=StrokeCap.Round))
                 drawPath(path,tint,style=Stroke(width=cell*.19f,cap=StrokeCap.Round))
                 val head=pts.last()
                 val tip=Offset(head.x+piece.dx*cell*.36f,head.y+piece.dy*cell*.36f)
@@ -201,12 +207,12 @@ internal fun ArrowPuzzleGame(win:()->Unit) {
                 drawLine(tint,tip,Offset(head.x-piece.dx*cell*.18f-side.x,head.y-piece.dy*cell*.18f-side.y),cell*.13f,StrokeCap.Round)
             }
         }
-        Text(message,color=Color(0xFF286B60),fontSize=13.sp)
+        if(message.isNotEmpty()) Text(message,color=Color(0xFF286B60),fontSize=13.sp)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
             Button(onClick={
                 val safe=arrows.firstOrNull{ArrowPuzzleLogic.canExit(it,arrows)}
                 hintId=safe?.id ?: -1
-                message=if(safe!=null)tr("हिंट: नारंगी तीर अभी बाहर निकल सकता है।","Hint: The orange arrow can exit now.") else tr("अभी कोई खुला रास्ता नहीं मिला।","No clear exit found yet.")
+                message=if(safe!=null) "" else tr("अभी कोई खुला रास्ता नहीं मिला।","No clear exit found yet.")
             },modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF286F83))){Text(tr("💡 संकेत","💡 Hint"))}
             OutlinedButton(onClick={arrows=ArrowPuzzleLogic.generate(level);lives=3;escaped=0;hintId=-1;movingId=-1;message=tr("स्तर फिर से शुरू हुआ।","Level restarted.")},modifier=Modifier.weight(1f)){Text(tr("↻ फिर शुरू करें","↻ Restart"))}
         }
